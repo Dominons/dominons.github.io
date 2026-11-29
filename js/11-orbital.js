@@ -24,6 +24,7 @@
   var accentTick = 0;
   var accentCur = '168,85,247';
   var parallaxX = 0, parallaxY = 0, targetParallaxX = 0, targetParallaxY = 0;
+  var lastW = window.innerWidth;
   function orbPos(i, n, g) {
     var a = orbAngle + i * (Math.PI * 2 / n);
     return [g.cx + g.rx * Math.cos(a), g.cy + g.ry * Math.sin(a)];
@@ -113,6 +114,9 @@
         var b = document.createElement('button');
         b.type = 'button';
         b.className = 'orb-icon';
+        b.setAttribute('role', 'button');
+        b.setAttribute('tabindex', '0');
+        b.setAttribute('aria-label', def.title);
         b.setAttribute('data-orbital', def.key);
         b.title = def.title;
         b.innerHTML = def.icon;
@@ -229,9 +233,20 @@
   }
   var orbPlaced = false;
   function layoutCircle() {
+    var main = document.querySelector('#main-dashboard-view .orbital-main');
+    var keys = Object.keys(buttons);
+    if (main && main.classList.contains('has-open')) {
+      for (var j = 0; j < keys.length; j++) {
+        var openButton = buttons[keys[j]];
+        if (!openButton) continue;
+        ['transform', 'translate', 'left', 'top', 'right', 'bottom'].forEach(function(prop) {
+          openButton.style.removeProperty(prop);
+        });
+      }
+      return false;
+    }
     var g = orbMeasure();
     if (!g) return false;
-    var keys = Object.keys(buttons);
     for (var i = 0; i < keys.length; i++) {
       var b = buttons[keys[i]];
       if (!b || b.parentNode !== g.st) continue;
@@ -357,10 +372,30 @@
       closeAll();
     });
     window.addEventListener('resize', function() {
+      var w = window.innerWidth;
+      var ae = document.activeElement;
+      var typing = !!ae && (ae.tagName === 'TEXTAREA' || ae.tagName === 'INPUT' || ae.isContentEditable);
+      if (w === lastW || typing) return;
+      lastW = w;
       var s = sizeCanvas();
       if (s) { stars = []; }
       layoutCircle();
     });
+    var notepad = document.getElementById('notepad');
+    if (notepad) {
+      var resetX = function() {
+        requestAnimationFrame(function() {
+          [
+            document.scrollingElement,
+            document.getElementById('main-dashboard-view'),
+            document.querySelector('#main-dashboard-view .main')
+          ].forEach(function(el) { if (el) el.scrollLeft = 0; });
+        });
+      };
+      notepad.addEventListener('focus', resetX);
+      notepad.addEventListener('input', resetX);
+      notepad.addEventListener('blur', resetX);
+    }
     window.addEventListener('pointermove', function(e) {
       if (!isAnimOn() || e.pointerType === 'touch' || openStack.length) return;
       var stage = $('orbitalStage');
