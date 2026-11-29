@@ -3429,6 +3429,58 @@
 #kanban-view .kanban-main { padding:clamp(12px,2vw,24px); }
 #kanban-view .kanban-project { margin-bottom:14px; padding:clamp(10px,1.4vw,16px); }
 #kanban-view .kanban-column { min-height:clamp(110px,22vh,220px); }
+@media (max-width: 700px) {
+  #main-dashboard-view .main.orbital-main.has-open .orbital-layer.open[data-orbital="notepad"] .notepad-panel {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    padding: 8px;
+  }
+  #main-dashboard-view .main.orbital-main.has-open .orbital-layer.open[data-orbital="notepad"] .notepad-header-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+    align-items: start;
+    margin-bottom: 6px;
+    padding-bottom: 6px;
+  }
+  #main-dashboard-view .main.orbital-main.has-open .orbital-layer.open[data-orbital="notepad"] .notepad-header-row > div:first-child {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 5px 8px !important;
+    align-items: center;
+    min-width: 0;
+  }
+  #main-dashboard-view .main.orbital-main.has-open .orbital-layer.open[data-orbital="notepad"] #notepad-title {
+    min-width: 0;
+    font-size: 0.9em;
+  }
+  #main-dashboard-view .main.orbital-main.has-open .orbital-layer.open[data-orbital="notepad"] .notepad-actions {
+    display: flex;
+    gap: 4px;
+  }
+  #main-dashboard-view .main.orbital-main.has-open .orbital-layer.open[data-orbital="notepad"] .notepad-file-btn {
+    padding: 4px 6px;
+    font-size: 0.68em;
+  }
+  #main-dashboard-view .main.orbital-main.has-open .orbital-layer.open[data-orbital="notepad"] .notepad-tabs {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 4px;
+    min-width: 0;
+    width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 1px 0 4px;
+    -webkit-overflow-scrolling: touch;
+  }
+  #main-dashboard-view .main.orbital-main.has-open .orbital-layer.open[data-orbital="notepad"] .tab-btn {
+    flex: 0 0 auto;
+    padding: 4px 7px;
+    font-size: 0.68em;
+  }
+}
 @media(max-height:700px) {
   #kanban-view .kanban-main { padding-top:12px; padding-bottom:12px; }
   #kanban-view .kanban-title { margin-bottom:12px; }
