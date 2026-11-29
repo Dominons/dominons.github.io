@@ -3430,11 +3430,24 @@
 #kanban-view .kanban-project { margin-bottom:14px; padding:clamp(10px,1.4vw,16px); }
 #kanban-view .kanban-column { min-height:clamp(110px,22vh,220px); }
 @media (max-width: 700px) {
+  #main-dashboard-view {
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+    height: 100vh;
+  }
+  #main-dashboard-view .container {
+    height: auto !important;
+    min-height: 100vh;
+    overflow: visible !important;
+    padding-bottom: 40px;
+  }
   #main-dashboard-view .main.orbital-main.has-open .orbital-layer.open[data-orbital="notepad"] .notepad-panel {
     box-sizing: border-box;
     width: 100%;
     min-width: 0;
     padding: 8px;
+    height: auto !important;
+    min-height: 340px;
   }
   #main-dashboard-view .main.orbital-main.has-open .orbital-layer.open[data-orbital="notepad"] .notepad-header-row {
     display: grid;
@@ -3443,6 +3456,13 @@
     align-items: start;
     margin-bottom: 6px;
     padding-bottom: 6px;
+    flex-shrink: 0;
+  }
+  #main-dashboard-view .main.orbital-main.has-open .orbital-layer.open[data-orbital="notepad"] #notepad {
+    height: 220px !important;
+    min-height: 220px;
+    flex-grow: 0 !important;
+    flex-shrink: 0 !important;
   }
   #main-dashboard-view .main.orbital-main.has-open .orbital-layer.open[data-orbital="notepad"] .notepad-header-row > div:first-child {
     display: grid !important;
