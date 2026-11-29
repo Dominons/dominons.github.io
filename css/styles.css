@@ -3504,7 +3504,8 @@ html, body { max-width: 100%; overflow-x: hidden; }
     min-width: 0;
     padding: 8px;
     height: auto !important;
-    min-height: 340px;
+    min-height: 0;
+    flex: 0 0 auto;
   }
   #main-dashboard-view .main.orbital-main.has-open .orbital-layer.open[data-orbital="notepad"] .notepad-header-row {
     display: grid;
@@ -3516,8 +3517,8 @@ html, body { max-width: 100%; overflow-x: hidden; }
     flex-shrink: 0;
   }
   #main-dashboard-view .main.orbital-main.has-open .orbital-layer.open[data-orbital="notepad"] #notepad {
-    height: 220px !important;
-    min-height: 220px;
+    height: min(52svh, 380px) !important;
+    min-height: 180px;
     flex-grow: 0 !important;
     flex-shrink: 0 !important;
   }
