@@ -1,4 +1,4 @@
-# Dominon
+# DominonS
 Un Entorno de Trabajo Unificado — tablero SPA para productividad y análisis crypto (Kanban, Notepad, Quantis Canvas y asistente AI).
 
 [![Web](https://img.shields.io/badge/Web-GitHub%20Pages-blue)](https://dominons.github.io)
