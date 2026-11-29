@@ -1,5 +1,12 @@
-﻿    /* ========== VARIABLES GLOBALES (DOMINON POR DEFECTO) ========== */
+﻿@charset "UTF-8";
+    :where(button, a, input, select, textarea, summary, [role="button"], [tabindex]):focus-visible {
+      outline: 2px solid var(--color-highlight, #A855F7);
+      outline-offset: 2px;
+    }
+    /* ========== VARIABLES GLOBALES (DOMINON POR DEFECTO) ========== */
     :root {
+      --anim-dur-view: 0.5s;
+      --anim-dur-ui: 0.2s;
       --color-dark-bg: #1A1A1A;
       --color-header-bg: #282828;
       --color-border: #444;
@@ -55,12 +62,24 @@
       transition: color var(--anim-dur-ui) ease, border-color var(--anim-dur-ui) ease,
                   background var(--anim-dur-ui) ease, transform var(--anim-dur-ui) ease;
     }
+    .glow-button::after {
+      content: '';
+      position: absolute;
+      inset: -1px;
+      border-radius: inherit;
+      box-shadow: 0 0 14px color-mix(in srgb, var(--color-highlight) 45%, transparent);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--anim-dur-ui) ease;
+    }
 
     .glow-button:hover {
       color: #D8B4FE;
       border-color: rgba(168, 85, 247, 0.9);
       background: rgba(168, 85, 247, 0.14);
-      box-shadow: 0 0 14px rgba(168, 85, 247, 0.45);
+    }
+    .glow-button:hover::after {
+      opacity: 1;
     }
 
     /* --- Partículas al cambiar de vista --- */
@@ -78,8 +97,6 @@
     /* ===== SISTEMA DE MODOS DE ANIMACION (html.anim-on / html.anim-off) ===== */
     /* Solo se animan opacity y transform. NUNCA box-shadow ni filter. */
     :root {
-      --anim-dur-view: 0.5s;
-      --anim-dur-ui: 0.2s;
       --float-bg: #111318;
       --float-text: #e4e4e7;
       --float-border: rgba(168,85,247,0.34);
@@ -317,6 +334,7 @@
       --color-main-bg: #151515;
       --color-text: #EAEAEA;
       --color-input-bg: #0D0D0D;
+      --color-card-bg: var(--color-input-bg);
       --shadow-light: 0 0 8px rgba(0, 0, 0, 0.6);
       --main-gap: 15px;
       width: 100%;
@@ -332,6 +350,7 @@
       --color-main-bg: #ffffff;
       --color-text: #1f2937;
       --color-input-bg: #ffffff;
+      --color-card-bg: #ffffff;
       --shadow-light: 0 0 8px rgba(15, 23, 42, 0.12);
     }
     #main-dashboard-view.light-theme #notepad {
@@ -564,7 +583,6 @@
       border-radius: 8px;
       padding: 12px;
       box-shadow: var(--shadow-light);
-      position: relative;
       display: flex;
       flex-direction: column;
       flex-grow: 1;
@@ -716,7 +734,7 @@
       font-size: 1.1em;
     }
     #main-dashboard-view .calc-button.operator:hover {
-      filter: brightness(0.95);
+      background: color-mix(in srgb, var(--acc-calc) 88%, #fff);
     }
     #main-dashboard-view .calc-button.clear {
       background: #DC2626;
@@ -724,7 +742,7 @@
       font-weight: bold;
     }
     #main-dashboard-view .calc-button.clear:hover {
-      filter: brightness(0.9);
+      background: color-mix(in srgb, var(--acc-calc) 88%, #fff);
     }
     #main-dashboard-view .pomodoro-panel {
       background: var(--color-input-bg);
@@ -1352,7 +1370,7 @@
       max-width: 160px;
     }
 
-    /* ========== PREVENCIN CONTRA COLISIONES DE CSS (AISLAMIENTO DATOS) ========== */
+    /* ========== PREVENCIÓN CONTRA COLISIONES DE CSS (AISLAMIENTO DATOS) ========== */
     #deep-flow-view {
       --fs: 1;
       position: absolute;
@@ -2003,7 +2021,7 @@
       #deep-flow-view #sidebar { display: none; }
     }
 
-    /* ========== REPRODUCTOR FLOTANTE UNIFICADO EN LA RAZ ========== */
+    /* ========== REPRODUCTOR FLOTANTE UNIFICADO EN LA RAÍZ ========== */
     #musicPanel {
       position: fixed;
       top: 60px;
@@ -2899,7 +2917,7 @@
     }
     html.anim-on .orb-icon::before { animation: orbSpin 14s linear infinite; }
     @keyframes orbSpin { to { transform: rotate(360deg); } }
-    html.anim-on .orbital-main.has-open .orb-icon:hover { transform: translateY(-2px); }
+    html.anim-on .orbital-main.has-open .orb-icon:hover { scale: 1.06; }
     .orbital-stage .orb-icon:hover {
       border-color: var(--color-highlight);
       box-shadow:
@@ -2986,7 +3004,6 @@
     .orbital-main.has-open .orb-icon::before { display: none; }
     .orbital-main.has-open .orbital-stars { display: none; }
     @media (max-width: 700px) {
-      .orbital-main.has-open { grid-template-columns: 1fr; }
       .orbital-stage { min-height: 52vh; }
       .orb-icon { width: 56px; height: 56px; font-size: 20px; }
       .orbital-clock { padding: 20px 28px; }
@@ -3073,6 +3090,46 @@
 
 /* Android: las herramientas compactas no deben heredar el alto de pantalla
    reservado para paneles grandes como notas, chat o TradingView. */
+@media (max-width: 700px) {
+  .orbital-clock { width: min(42vw, 270px); }
+  #main-dashboard-view .orbital-stage { min-height: min(66svh, 620px); }
+  #main-dashboard-view .orbital-main.has-open .orbital-stage { min-height: 0; }
+  #main-dashboard-view .main { min-width: 0; max-width: 100%; overflow-x: clip; }
+  #main-dashboard-view .orbital-stage { min-width: 0; max-width: 100%; }
+  #main-dashboard-view #notepad { font-size: 16px; }
+  #main-dashboard-view .container { min-width: 0; max-width: 100%; }
+  #main-dashboard-view .orbital-layer { min-width: 0; max-width: 100%; }
+}
+
+html, body { max-width: 100%; overflow-x: hidden; }
+#main-dashboard-view { overflow-x: hidden !important; overscroll-behavior-x: none; }
+#main-dashboard-view .main { min-width: 0; max-width: 100%; overflow-x: clip; }
+#main-dashboard-view .orbital-stage { min-width: 0; max-width: 100%; }
+#main-dashboard-view .notepad-panel { min-width: 0; max-width: 100%; }
+#main-dashboard-view #notepad {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+@media (max-width: 700px) {
+  #main-dashboard-view .orbital-stage { min-height: min(66svh, 620px); }
+  #main-dashboard-view .orbital-main.has-open .orbital-stage { min-height: 0; }
+}
+
+/* FIX: iconos en modo has-open nunca se posicionan por transform/left/top */
+#main-dashboard-view .orbital-main.has-open .orbital-stage .orb-icon {
+  position: static !important;
+  inset: auto !important;
+  left: auto !important; top: auto !important;
+  right: auto !important; bottom: auto !important;
+  transform: none !important;
+  flex: 0 0 auto;
+}
+
 @media (max-width: 700px) {
   #main-dashboard-view .main.orbital-main.has-open .orbital-layer.open.solo[data-orbital="calculator"],
   #main-dashboard-view .main.orbital-main.has-open .orbital-layer.open.solo[data-orbital="pomodoro"] {
