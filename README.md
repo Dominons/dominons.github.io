@@ -1,4 +1,4 @@
-# DominonS
+# Dominons
 Un Entorno de Trabajo Unificado — tablero SPA para productividad y análisis crypto (Kanban, Notepad, Quantis Canvas y asistente AI).
 
 [![Web](https://img.shields.io/badge/Web-GitHub%20Pages-blue)](https://dominons.github.io)
@@ -11,7 +11,7 @@ Un Entorno de Trabajo Unificado — tablero SPA para productividad y análisis c
 ---
 
 ## Descripción general
-Dominon es una aplicación web SPA enfocada en productividad y análisis para usuarios técnicos. Reúne Kanban para organizar proyectos y tareas, un dashboard con TradingView, Quantis para diagramas y proyectos visuales, un bloc de notas y Gemini como asistente conversacional. Los datos se guardan localmente y, para Premium, algunas herramientas se sincronizan con Firebase.
+Dominons es una aplicación web SPA enfocada en productividad y análisis para usuarios técnicos. Reúne Kanban para organizar proyectos y tareas, un dashboard con TradingView, Quantis para diagramas y proyectos visuales, un bloc de notas y Gemini como asistente conversacional. Los datos se guardan localmente y, para Premium, algunas herramientas se sincronizan con Firebase.
 
 Principales casos de uso:
 - Notas rápidas y sincronización por usuario (local / Firebase para planes Premium).
@@ -22,24 +22,49 @@ Principales casos de uso:
 
 ---
 
+## Planes de membresía
+
+### Plan Normal (Gratuito)
+Todas las funciones principales sin sincronización en la nube:
+- **Bloc de Notas**: 10 páginas con guardado local
+- **Kanban**: hasta 10 proyectos con guardado local
+- **Quantis**: 5 proyectos y 10 páginas por proyecto
+- **Gemini**: hasta 10 conversaciones con historial local
+- **Herramientas de dibujo** incluidas en Quantis
+- **Importación y exportación** de datos (JSON) para todas las herramientas
+
+### Plan Premium ($10/mes)
+Todo lo del plan Normal **más**:
+- **Sincronización automática en la nube (Firebase)** para:
+  - Bloc de Notas (Firestore)
+  - Kanban (Firestore)
+  - Quantis (Realtime Database)
+  - Gemini (Firestore)
+
+---
+
 ## Características principales
 - Autenticación Google (Firebase Auth).
 - Guardado local y en la nube (Firestore / RealtimeDB) según plan de membresía.
 - Quantis: canvas con herramientas de dibujo y guardado local de trazos para todos los planes; Premium lo sincroniza en Firebase.
-- Kanban: proyectos con descripción y prioridad; tareas editables con prioridad y fecha límite, movibles entre Por hacer, En progreso y Completado. Incluye búsqueda, temas y guardado local; Premium sincroniza los proyectos en Firestore.
+- Kanban: proyectos con descripción y prioridad; tareas editables con prioridad y fecha límite, movibles entre columnas; Premium lo sincroniza.
+- Bloc de notas con pestañas (hasta 10); Premium sincroniza cada nota.
+- Panel orbital con reloj, TradingView, calculadora, Pomodoro y reproductor MP3 local.
+- Gemini AI: sidebar persistente, guarda API key local, historial de chat; Premium sincroniza el historial.
+- Temas de color (6 opciones), animaciones activables/desactivables, responsive mobile/desktop.
+- Export/Import JSON disponible en **ambos planes** para Notepad, Kanban y Quantis.Por hacer, En progreso y Completado. Incluye búsqueda, temas y guardado local; Premium sincroniza los proyectos en Firestore.
 - Bloc de notas con pestañas y guardado local; Premium sincroniza las notas en Firestore.
 - Asistente Gemini (Google Generative Language) con encriptación local de la API key e historial local; Premium sincroniza los chats.
 - Reproductor de audio local (arrastrar MP3s).
 
 ### Planes y límites
 
-| Plan | Bloc de Notas | Kanban | Quantis | Gemini | Persistencia |
-| --- | --- | --- | --- | --- | --- |
-| Normal | 4 páginas | 4 proyectos | 2 proyectos, 3 páginas por proyecto | 4 chats | Local |
-| Extended | 7 páginas | 7 proyectos | 3 proyectos, 5 páginas por proyecto | 7 chats | Local, con exportación/importación |
-| Premium | 10 páginas | 10 proyectos | 5 proyectos, 10 páginas por proyecto | 10 chats | Local y sincronización con Firebase |
+| Plan    | Bloc de Notas | Kanban      | Quantis                        | Gemini   | Persistencia                    |
+| ------- | ------------- | ----------- | ------------------------------ | -------- | ------------------------------- |
+| Normal  | 10 páginas    | 10 proyectos | 5 proyectos, 10 páginas/proy. | 10 chats | Local + Export/Import JSON      |
+| Premium | 10 páginas    | 10 proyectos | 5 proyectos, 10 páginas/proy. | 10 chats | Local + **Sincronización en la nube (Firebase)** |
 
-Las herramientas de dibujo de Quantis están disponibles en todos los planes. Extended y Premium pueden exportar/importar datos de Bloc de Notas, Kanban, Quantis y Gemini para moverlos entre equipos.
+Ambos planes incluyen herramientas de dibujo en Quantis y exportación/importación JSON para Bloc de Notas, Kanban, Quantis y Gemini.
 - Animaciones con GSAP; sistema de temas (claro/oscuro/paletas).
 
 ---
@@ -133,7 +158,7 @@ https://dominons.github.io
 3. Abrir Quantis: crear proyecto/páginas y dibujar; todos los trazos se guardan localmente y Premium los sincroniza.
 4. Abrir Kanban: crear proyectos, añadir tareas y moverlas por las columnas según su progreso.
 5. Asistente Gemini: abrir sidebar, guardar API Key y enviar prompts; las respuestas quedan en el historial local y Premium lo sincroniza.
-6. En Extended o Premium, usar los controles de exportar/importar para mover los datos entre equipos.
+6. En **cualquier plan**, usar los controles de exportar/importar para mover los datos entre equipos.
 7. Reproductor: arrastra MP3s al área de reproducción.
 
 ---

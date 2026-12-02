@@ -331,7 +331,7 @@
   <div id="plansModal" aria-hidden="true">
     <div class="plans-card" role="dialog" aria-modal="true" aria-labelledby="plansTitle">
       <div class="plans-header">
-        <h2 id="plansTitle">Planes de membresia</h2>
+        <h2 id="plansTitle">Planes de membresía</h2>
         <button class="plans-close" id="closePlansBtn" type="button" aria-label="Cerrar"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <div class="plans-grid">
@@ -339,33 +339,23 @@
           <h3>Normal</h3>
           <div class="plan-price">$0</div>
           <ul>
-            <li>Bloc de Notas: hasta 4 páginas, guardado local</li>
-            <li>Kanban: hasta 4 proyectos, guardado local</li>
-            <li>Quantis: 2 proyectos y 3 páginas por proyecto</li>
-            <li>Gemini: hasta 4 conversaciones, historial local</li>
+            <li>Bloc de Notas: 10 páginas, guardado local</li>
+            <li>Kanban: hasta 10 proyectos, guardado local</li>
+            <li>Quantis: 5 proyectos y 10 páginas por proyecto</li>
+            <li>Gemini: hasta 10 conversaciones, historial local</li>
             <li>Herramientas de dibujo incluidas</li>
-          </ul>
-        </button>
-        <button class="plan-option" type="button" data-plan-choice="Extended">
-          <h3>Extended</h3>
-          <div class="plan-price">$5/mo</div>
-          <ul>
-            <li>Bloc de Notas: hasta 7 páginas, guardado local y respaldo</li>
-            <li>Kanban: hasta 7 proyectos, guardado local y respaldo</li>
-            <li>Quantis: 3 proyectos y 5 páginas por proyecto</li>
-            <li>Gemini: hasta 7 conversaciones, historial local y respaldo</li>
             <li>Importación y exportación de datos</li>
           </ul>
         </button>
-        <button class="plan-option" type="button" data-plan-choice="Premium">
+        <button class="plan-option" type="button" data-plan-choice="premium">
           <h3>Premium</h3>
           <div class="plan-price">$10/mo</div>
           <ul>
-            <li>Bloc de Notas: 10 páginas sincronizadas en la nube</li>
-            <li>Kanban: hasta 10 proyectos sincronizados en Firestore</li>
-            <li>Quantis: 5 proyectos y 10 páginas por proyecto, sincronizados</li>
-            <li>Gemini: hasta 10 conversaciones, historial sincronizado</li>
-            <li>Importación y exportación de datos</li>
+            <li>Todo lo del plan Normal</li>
+            <li>Bloc de Notas: sincronización automática en la nube (Firebase)</li>
+            <li>Kanban: sincronización automática en la nube (Firestore)</li>
+            <li>Quantis: sincronización automática en la nube (Firebase)</li>
+            <li>Gemini: historial sincronizado en la nube</li>
           </ul>
         </button>
       </div>
@@ -378,7 +368,7 @@
   </div>
 
   <div id="dominon-config-dropdown" aria-hidden="true">
-    <p class="config-label">Dominon Theme</p>
+    <p class="config-label">Dominons Theme</p>
     <div class="config-row">
       <button class="theme-btn black" onclick="setTheme('black', 'dominon')" title="Black"></button>
       <button class="theme-btn white" onclick="setTheme('white', 'dominon')" title="White"></button>
