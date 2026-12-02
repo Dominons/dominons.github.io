@@ -23,7 +23,7 @@
     return !!(window.canUseLocalBackup && window.canUseLocalBackup());
   }
   window.exportKanbanBackup = function () {
-    if (!backupAllowed()) return window.showPlanPopup("El respaldo de Kanban requiere Extended o Premium.");
+    if (!backupAllowed()) return window.showPlanPopup("El respaldo de Kanban requiere Premium.");
     save();
     var blob = new Blob([JSON.stringify({
       type: "dominon-kanban-backup",
@@ -37,7 +37,7 @@
     URL.revokeObjectURL(link.href);
   };
   window.importKanbanBackup = function (file) {
-    if (!backupAllowed()) return window.showPlanPopup("El respaldo de Kanban requiere Extended o Premium.");
+    if (!backupAllowed()) return window.showPlanPopup("El respaldo de Kanban requiere Premium.");
     if (!file) return;
     var reader = new FileReader();
     reader.onload = function (event) {
@@ -144,7 +144,7 @@
   document.getElementById("kanban-new-project").onclick=function(){editProject(null);};
   document.getElementById("kanban-export-btn").onclick=function(){window.exportKanbanBackup();};
   document.getElementById("kanban-import-btn").onclick=function(){
-    if (!backupAllowed()) return window.showPlanPopup("El respaldo de Kanban requiere Extended o Premium.");
+    if (!backupAllowed()) return window.showPlanPopup("El respaldo de Kanban requiere Premium.");
     document.getElementById("kanban-import-input").click();
   };
   document.getElementById("kanban-import-input").addEventListener("change",function(e){

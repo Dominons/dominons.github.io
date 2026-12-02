@@ -126,9 +126,8 @@
     // --- GLOBAL MEMBERSHIP PLANS & DATA PERSISTENCE ---
     // =========================================================
     const PLAN_LIMITS = {
-      normal: { maxNotepadPages: 4, maxKanbanProjects: 4, maxGeminiChats: 4, maxQuantisProjects: 2, maxQuantisPagesPerProj: 3, hasBrush: true, hasLocalBackup: false, saveNotepad: 'local', quantisSize: 8000 },
-      Extended: { maxNotepadPages: 7, maxKanbanProjects: 7, maxGeminiChats: 7, maxQuantisProjects: 3, maxQuantisPagesPerProj: 5, hasBrush: true, hasLocalBackup: true, saveNotepad: 'local', quantisSize: 8000 },
-      Premium: { maxNotepadPages: 10, maxKanbanProjects: 10, maxGeminiChats: 10, maxQuantisProjects: 5, maxQuantisPagesPerProj: 10, hasBrush: true, hasLocalBackup: true, saveNotepad: 'cloud', quantisSize: 8000 }
+      normal: { maxNotepadPages: 10, maxKanbanProjects: 10, maxGeminiChats: 10, maxQuantisProjects: 5, maxQuantisPagesPerProj: 10, hasBrush: true, hasLocalBackup: true, saveNotepad: 'local', quantisSize: 8000 },
+      premium: { maxNotepadPages: 10, maxKanbanProjects: 10, maxGeminiChats: 10, maxQuantisProjects: 5, maxQuantisPagesPerProj: 10, hasBrush: true, hasLocalBackup: true, saveNotepad: 'cloud', quantisSize: 8000 }
     };
     window.PLAN_LIMITS = PLAN_LIMITS;
     window.userPlan = 'normal';
@@ -464,7 +463,7 @@
 
     window.exportNotepadBackup = function() {
       if (!notepadBackupAllowed()) {
-        window.showPlanPopup('El respaldo del Bloc de Notas requiere Extended o Premium.');
+        window.showPlanPopup('El respaldo del Bloc de Notas requiere Premium.');
         return;
       }
       const note = document.getElementById('notepad');
@@ -489,7 +488,7 @@
 
     window.importNotepadBackup = function(file) {
       if (!notepadBackupAllowed()) {
-        window.showPlanPopup('El respaldo del Bloc de Notas requiere Extended o Premium.');
+        window.showPlanPopup('El respaldo del Bloc de Notas requiere Premium.');
         return;
       }
       if (!file) return;
@@ -525,7 +524,7 @@
 
     document.getElementById('exportNoteBtn')?.addEventListener('click', window.exportNotepadBackup);
     document.getElementById('importNoteBtn')?.addEventListener('click', function() {
-      if (!notepadBackupAllowed()) return window.showPlanPopup('El respaldo del Bloc de Notas requiere Extended o Premium.');
+      if (!notepadBackupAllowed()) return window.showPlanPopup('El respaldo del Bloc de Notas requiere Premium.');
       document.getElementById('importNoteInput')?.click();
     });
     document.getElementById('importNoteInput')?.addEventListener('change', function(e) {
@@ -788,7 +787,7 @@
 
     window.exportGeminiBackup = function() {
       if (!geminiBackupAllowed()) {
-        window.showPlanPopup('El respaldo de Gemini requiere Extended o Premium.');
+        window.showPlanPopup('El respaldo de Gemini requiere Premium.');
         return;
       }
       const blob = new Blob([JSON.stringify({
@@ -808,7 +807,7 @@
 
     window.importGeminiBackup = function(file) {
       if (!geminiBackupAllowed()) {
-        window.showPlanPopup('El respaldo de Gemini requiere Extended o Premium.');
+        window.showPlanPopup('El respaldo de Gemini requiere Premium.');
         return;
       }
       if (!file) return;

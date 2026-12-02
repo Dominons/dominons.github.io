@@ -1240,40 +1240,32 @@
         this.setAttribute("aria-pressed", "true");
       });
       document
-        .getElementById("q-export-project-btn")
-        ?.addEventListener("click", function () {
-          if (!window.isMembershipPlanReady)
-            return window.showPlanPopup(
-              "Cargando tu plan. Inténtalo de nuevo en un momento.",
+          .getElementById("q-export-project-btn")
+          ?.addEventListener("click", function () {
+            if (!window.isMembershipPlanReady)
+              return window.showPlanPopup(
+                "Cargando tu plan. Inténtalo de nuevo en un momento.",
+              );
+            qSaveWorkspace();
+            var blob = new Blob(
+              [localStorage.getItem(quantisStorageKey()) || "{}"],
+              { type: "application/json;charset=utf-8" },
             );
-          if (window.userPlan === "normal")
-            return window.showPlanPopup(
-              "Export Project requiere Extended o Premium.",
-            );
-          qSaveWorkspace();
-          var blob = new Blob(
-            [localStorage.getItem(quantisStorageKey()) || "{}"],
-            { type: "application/json;charset=utf-8" },
-          );
-          var a = document.createElement("a");
-          a.href = URL.createObjectURL(blob);
-          a.download = "quantis_workspace.json";
-          a.click();
-          URL.revokeObjectURL(a.href);
-        });
-      document
-        .getElementById("q-import-project-btn")
-        ?.addEventListener("click", function () {
-          if (!window.isMembershipPlanReady)
-            return window.showPlanPopup(
-              "Cargando tu plan. Inténtalo de nuevo en un momento.",
-            );
-          if (window.userPlan === "normal")
-            return window.showPlanPopup(
-              "Import Project requiere Extended o Premium.",
-            );
-          document.getElementById("q-import-project-input")?.click();
-        });
+            var a = document.createElement("a");
+            a.href = URL.createObjectURL(blob);
+            a.download = "quantis_workspace.json";
+            a.click();
+            URL.revokeObjectURL(a.href);
+          });
+        document
+          .getElementById("q-import-project-btn")
+          ?.addEventListener("click", function () {
+            if (!window.isMembershipPlanReady)
+              return window.showPlanPopup(
+                "Cargando tu plan. Inténtalo de nuevo en un momento.",
+              );
+            document.getElementById("q-import-project-input")?.click();
+          });
       document
         .getElementById("q-import-project-input")
         ?.addEventListener("change", function (e) {

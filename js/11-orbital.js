@@ -1,4 +1,4 @@
-/* 11-orbital.js - dashboard orbital de Dominon: reloj central, 5 iconos en orbita, paneles por capas (con GSAP + fallback) */
+/* 11-orbital.js - dashboard orbital de Dominons: reloj central, 5 iconos en orbita, paneles por capas (con GSAP + fallback) */
 (function() {
   var G = (typeof window.gsap !== 'undefined') ? window.gsap : null;
   var ORB_LAYERS = [
