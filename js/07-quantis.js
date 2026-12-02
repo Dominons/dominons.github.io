@@ -2587,30 +2587,50 @@ document.getElementById("q-draw-custom-color")?.addEventListener("input", functi
         box.appendChild(img);
         var rh = document.createElement("div");
         rh.style.cssText =
-          "position:absolute;bottom:3px;right:3px;width:14px;height:14px;cursor:se-resize;color:var(--quantis-faint);display:flex;align-items:center;justify-content:center;font-size:10px;";
+          "position:absolute;bottom:0px;right:0px;width:32px;height:32px;cursor:se-resize;color:var(--quantis-faint);display:flex;align-items:center;justify-content:center;font-size:14px;touch-action:none;user-select:none;z-index:10;background:rgba(0,0,0,0.3);border-radius:4px 0 3px 0;";
         rh.innerHTML =
-          '<i class="fa-solid fa-maximize" style="transform:rotate(90deg)"></i>';
-        rh.addEventListener("mousedown", function (re) {
-          re.stopPropagation();
-          re.preventDefault();
+          '<i class="fa-solid fa-maximize" style="transform:rotate(90deg);pointer-events:none;"></i>';
+
+        var startResize = function (getClientX, getClientY, e) {
+          e.stopPropagation();
+          e.preventDefault();
           var sw = blk.offsetWidth,
             sh = blk.offsetHeight,
-            sx2 = re.clientX,
-            sy2 = re.clientY;
-          var mm = function (me) {
+            sx2 = getClientX(e),
+            sy2 = getClientY(e);
+
+          var onMove = function (me) {
+            var cx = me.touches ? me.touches[0].clientX : me.clientX;
+            var cy = me.touches ? me.touches[0].clientY : me.clientY;
             blk.style.width =
-              Math.max(140, sw + (me.clientX - sx2) / QS.zoom) + "px";
+              Math.max(140, sw + (cx - sx2) / QS.zoom) + "px";
             blk.style.height =
-              Math.max(100, sh + (me.clientY - sy2) / QS.zoom) + "px";
+              Math.max(100, sh + (cy - sy2) / QS.zoom) + "px";
           };
-          var mu = function () {
-            document.removeEventListener("mousemove", mm);
-            document.removeEventListener("mouseup", mu);
+          var onEnd = function () {
+            document.removeEventListener("mousemove", onMove);
+            document.removeEventListener("mouseup", onEnd);
+            document.removeEventListener("touchmove", onMove);
+            document.removeEventListener("touchend", onEnd);
+            document.removeEventListener("touchcancel", onEnd);
             qSavePage();
           };
-          document.addEventListener("mousemove", mm);
-          document.addEventListener("mouseup", mu);
+          document.addEventListener("mousemove", onMove);
+          document.addEventListener("mouseup", onEnd);
+          document.addEventListener("touchmove", onMove, { passive: false });
+          document.addEventListener("touchend", onEnd);
+          document.addEventListener("touchcancel", onEnd);
+        };
+
+        rh.addEventListener("mousedown", function (re) {
+          startResize(function (e) { return e.clientX; }, function (e) { return e.clientY; }, re);
         });
+
+        rh.addEventListener("touchstart", function (te) {
+          if (te.touches && te.touches.length > 0) {
+            startResize(function (e) { return e.touches[0].clientX; }, function (e) { return e.touches[0].clientY; }, te);
+          }
+        }, { passive: false });
         blk.appendChild(rh);
       } else {
         var ico = document.createElement("i");
