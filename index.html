@@ -46,9 +46,6 @@
           <button id="openPlansBtn" class="glow-button" title="Planes">
             <i class="fa-solid fa-gem"></i> PLANES
           </button>
-          <button id="trialContactBtn" class="glow-button trial-contact-btn" type="button" title="Contactame y probá cualquier plan por 24hs">
-            <i class="fa-brands fa-discord"></i>
-          </button>
         </div>
         <div class="top-right">
           <div class="user-info" id="userInfo">
@@ -57,6 +54,9 @@
             <button class="logout-btn" id="logoutBtn" title="Cerrar sesión">
               <i class="fas fa-sign-out-alt"></i>
             </button>
+          </div>
+          <div id="premium-badge" class="premium-badge hidden" aria-label="Plan Premium activo">
+            <span class="premium-badge-text">PREMIUM</span>
           </div>
           <button class="icon-square-btn" id="dominonConfigBtn" title="Configuración">
             <i class="fa-solid fa-gear"></i>
@@ -200,8 +200,18 @@
   <div id="kanban-view" class="app-view-transition hidden-view">
     <header class="kanban-header">
       <div class="kanban-brand">KANBAN</div>
-      <nav><button class="glow-button" onclick="window.switchAppView('main-dashboard-view')">DOMINON</button><button class="glow-button" onclick="window.switchAppView('quantis-view')">QUANTIS</button></nav>
-      <div class="kanban-header-actions"><button class="kanban-theme-swatch light" id="kanban-theme-light" title="Tema claro"></button><button class="kanban-theme-swatch dark" id="kanban-theme-dark" title="Tema oscuro"></button><button class="kanban-backup-btn" id="kanban-export-btn" title="Exportar Kanban"><i class="fa-solid fa-file-export"></i></button><button class="kanban-backup-btn" id="kanban-import-btn" title="Importar Kanban"><i class="fa-solid fa-file-import"></i></button><input type="file" id="kanban-import-input" accept=".json,application/json" hidden><button class="glow-button" id="kanban-new-project"><i class="fa-solid fa-plus"></i> NUEVO PROYECTO</button></div>
+      <nav><button class="glow-button" onclick="window.switchAppView('main-dashboard-view')">DOMINONS</button><button class="glow-button" onclick="window.switchAppView('quantis-view')">QUANTIS</button></nav>
+      <div class="kanban-header-actions">
+        <div id="kanban-premium-badge" class="premium-badge hidden" aria-label="Plan Premium activo">
+          <span class="premium-badge-text">PREMIUM</span>
+        </div>
+        <button class="kanban-theme-swatch light" id="kanban-theme-light" title="Tema claro"></button>
+        <button class="kanban-theme-swatch dark" id="kanban-theme-dark" title="Tema oscuro"></button>
+        <button class="kanban-backup-btn" id="kanban-export-btn" title="Exportar Kanban"><i class="fa-solid fa-file-export"></i></button>
+        <button class="kanban-backup-btn" id="kanban-import-btn" title="Importar Kanban"><i class="fa-solid fa-file-import"></i></button>
+        <input type="file" id="kanban-import-input" accept=".json,application/json" hidden>
+        <button class="glow-button" id="kanban-new-project"><i class="fa-solid fa-plus"></i> NUEVO PROYECTO</button>
+      </div>
     </header>
     <main class="kanban-main">
       <div class="kanban-title"><div><h1>Proyectos</h1><p>Organiza tus ideas, prioridades y próximos pasos.</p></div><input id="kanban-search" type="search" placeholder="Buscar proyectos o tareas..."></div>
@@ -216,11 +226,14 @@
     <header id="quantis-header">
       <div id="quantis-nav-left">
         <span id="quantis-brand">QUANTIS</span>
-        <button class="glow-button" onclick="window.switchAppView('main-dashboard-view')">DOMINON</button>
+        <button class="glow-button" onclick="window.switchAppView('main-dashboard-view')">DOMINONS</button>
       </div>
       <div id="quantis-nav-right">
         <span id="quantis-clock">00:00:00</span>
         <div id="quantis-tools">
+          <div id="quantis-premium-badge" class="premium-badge hidden" aria-label="Plan Premium activo">
+            <span class="premium-badge-text">PREMIUM</span>
+          </div>
           <button class="q-tool-btn" id="q-export-project-btn" type="button"><i class="fa-solid fa-file-export"></i></button>
           <button class="q-tool-btn" id="q-import-project-btn" type="button"><i class="fa-solid fa-file-import"></i></button>
           <input type="file" id="q-import-project-input" accept=".json,application/json" style="display:none;">
@@ -400,11 +413,6 @@
   </div>
 
   <div id="miniPlanPopup"></div>
-
-  <div id="trialContactPopup" aria-hidden="true">
-    <p id="trialContactNotice"></p>
-    <p id="trialContactDiscord" title=""></p>
-  </div>
 
   <div id="musicPanel" class="hidden">
     <div class="music-player-panel">
