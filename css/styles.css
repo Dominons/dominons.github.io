@@ -118,7 +118,6 @@
     html.anim-on #dominon-config-dropdown.open,
     html.anim-on #quantis-config-dropdown.open,
     html.anim-on #miniPlanPopup.open,
-    html.anim-on #trialContactPopup.open,
     html.anim-on #perf-panel.open,
     html.anim-on #plansModal.open,
     html.anim-on #plansModal.open .plans-card,
@@ -503,6 +502,57 @@
       white-space: nowrap;
       color: var(--color-text);
     }
+
+    /* Premium Badge Styles */
+    .premium-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 10px;
+      background: linear-gradient(135deg, #FFD700 0%, #FFA500 50%, #FF8C00 100%);
+      border: 1px solid rgba(255, 215, 0, 0.5);
+      border-radius: 12px;
+      box-shadow: 
+        0 2px 8px rgba(255, 215, 0, 0.3),
+        inset 0 1px 0 rgba(255, 255, 255, 0.3);
+      font-family: 'Orbitron', 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 0.65em;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      color: #1a1a1a;
+      text-shadow: 0 1px 1px rgba(255, 255, 255, 0.4);
+      white-space: nowrap;
+      transition: all 0.3s ease;
+      animation: premium-badge-pulse 3s ease-in-out infinite;
+    }
+    .premium-badge:hover {
+      transform: scale(1.05);
+      box-shadow: 
+        0 4px 16px rgba(255, 215, 0, 0.4),
+        inset 0 1px 0 rgba(255, 255, 255, 0.4);
+    }
+    .premium-badge.hidden {
+      display: none !important;
+    }
+    .premium-badge-text {
+      display: inline-block;
+    }
+    @keyframes premium-badge-pulse {
+      0%, 100% { box-shadow: 0 2px 8px rgba(255, 215, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.3); }
+      50% { box-shadow: 0 4px 16px rgba(255, 215, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.4); }
+    }
+
+    /* Quantis header premium badge adjustments */
+    #quantis-header .premium-badge {
+      margin-right: 8px;
+    }
+
+    /* Kanban header premium badge adjustments */
+    .kanban-header-actions .premium-badge {
+      margin-right: 8px;
+    }
+
     #main-dashboard-view .logout-btn {
       background: #DC2626;
       color: white;
@@ -840,28 +890,9 @@
     #plansModal,
     #dominon-config-dropdown,
     #quantis-config-dropdown,
-    #miniPlanPopup,
-    #trialContactPopup {
+    #miniPlanPopup {
       font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     }
-    #trialContactPopup {
-      position: fixed;
-      display: none;
-      z-index: 100002;
-      background: var(--float-bg);
-      border: 1px solid var(--float-border);
-      color: var(--float-text);
-      border-radius: 8px;
-      padding: 10px 12px;
-      box-shadow: var(--float-shadow);
-      font-size: 0.86rem;
-      max-width: 260px;
-    }
-    #trialContactPopup.open { display: block; }
-    #trialContactPopup p { margin: 4px 0; }
-    #trialContactDiscord { cursor: pointer; font-weight: 600; }
-    #trialContactDiscord.copied { color: var(--color-highlight); }
-    .trial-contact-btn { padding: 6px 9px; }
     .icon-square-btn {
       width: 32px;
       height: 32px;
@@ -1317,8 +1348,29 @@
     }
     @media (max-width: 768px) {
       #main-dashboard-view .main { height: auto; min-height: calc(100vh - 100px); overflow-y: visible; }
-      #main-dashboard-view .top-bar { flex-direction: column; align-items: flex-start; padding: 8px 10px; }
-      #main-dashboard-view .top-left, #main-dashboard-view .top-right { width: 100%; justify-content: flex-start; flex-wrap: wrap; }
+      #main-dashboard-view .top-bar { 
+        flex-direction: row; 
+        align-items: center; 
+        justify-content: space-between; 
+        padding: 6px 10px; 
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      #main-dashboard-view .top-left, 
+      #main-dashboard-view .top-right { 
+        width: auto; 
+        justify-content: flex-start; 
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      #main-dashboard-view .top-left { order: 1; }
+      #main-dashboard-view .top-right { order: 2; }
+      #main-dashboard-view .glow-button { 
+        padding: 6px 10px; 
+        font-size: 0.8em; 
+        white-space: nowrap;
+      }
+      #main-dashboard-view .glow-button i { margin-right: 4px; }
       #main-dashboard-view .theme-buttons { flex-wrap: wrap; gap: 5px; }
       #main-dashboard-view .theme-btn { width: 18px; height: 18px; }
       #main-dashboard-view .chart-panel { height: 70vh; min-height: 400px; }
@@ -1326,15 +1378,19 @@
     }
     @media (max-width: 480px) {
       #main-dashboard-view { --main-gap: 10px; }
-      #main-dashboard-view .top-bar { padding: 6px 8px; gap: 4px; }
-      #main-dashboard-view .top-right { gap: 5px; }
+      #main-dashboard-view .top-bar { padding: 5px 8px; gap: 4px; }
+      #main-dashboard-view .top-left, #main-dashboard-view .top-right { gap: 4px; }
       #main-dashboard-view .user-name { display: none; }
+      #main-dashboard-view .glow-button { padding: 5px 8px; font-size: 0.75em; }
+      #main-dashboard-view .glow-button span { display: none; }
+      #main-dashboard-view .glow-button i { margin-right: 0; font-size: 1.1em; }
       #main-dashboard-view .chart-panel { height: 60vh; min-height: 350px; }
       #main-dashboard-view .tab-btn { font-size: 0.7em; padding: 3px 6px; flex-shrink: 0; }
       #main-dashboard-view .calc-button { padding: 8px 0; font-size: 0.85em; }
       #main-dashboard-view .calc-display { font-size: 1.2em; padding: 8px; }
       #main-dashboard-view .pomodoro-display { font-size: 1.6em; }
       #main-dashboard-view .theme-btn { width: 16px; height: 16px; }
+      #main-dashboard-view .premium-badge { padding: 3px 8px; font-size: 0.6em; }
     }
     #main-dashboard-view .music-btn {
       background: #333;
