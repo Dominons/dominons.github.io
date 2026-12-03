@@ -104,8 +104,7 @@
         '#plansModal',
         '#dominon-config-dropdown',
         '#quantis-config-dropdown',
-        '#miniPlanPopup',
-        '#trialContactPopup'
+        '#miniPlanPopup'
       ];
       floatingElements.forEach(selector => {
         const el = document.querySelector(selector);

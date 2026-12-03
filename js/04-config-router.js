@@ -18,12 +18,7 @@
           qHint: 'SCROLL: ZOOM | DRAG: PAN | CLICK: NUEVO BLOQUE | CLIC DERECHO: ARCHIVO',
           exportNote: 'Export',
           importNote: 'Import',
-          trialContactTitle: 'Contactame y probá cualquier plan por 24hs',
-          trialContactNotice: 'Contactame y probá cualquier plan por 24hs',
-          trialContactDiscord: 'Discord: @DANIFU777',
-          trialContactCopyHint: 'Click para copiar',
-          trialContactCopied: '¡Copiado!'
-        },
+          },
         en: {
           plans: 'PLANS',
           plansTitle: 'Membership plans',
@@ -35,12 +30,7 @@
           projects: 'Projects',
           qHint: 'SCROLL: ZOOM | DRAG: PAN | CLICK: NEW BLOCK | RIGHT-CLICK: FILE',
           exportNote: 'Export',
-          importNote: 'Import',
-          trialContactTitle: 'Contact me and try any plan for 24 hours',
-          trialContactNotice: 'Contact me and try any plan for 24 hours',
-          trialContactDiscord: 'Discord: @DANIFU777',
-          trialContactCopyHint: 'Click to copy',
-          trialContactCopied: 'Copied!'
+          importNote: 'Import'
         }
       };
 
@@ -76,15 +66,6 @@
         document.querySelectorAll('#dominonLangToggle,#quantisLangToggle').forEach(function(toggle) {
           toggle.textContent = window.currentLang.toUpperCase();
         });
-        setText('#trialContactNotice', L.trialContactNotice);
-        setText('#trialContactDiscord', L.trialContactDiscord);
-        var trialBtn = document.getElementById('trialContactBtn');
-        if (trialBtn) {
-          trialBtn.title = L.trialContactTitle;
-          trialBtn.setAttribute('aria-label', L.trialContactTitle);
-        }
-        var trialDiscord = document.getElementById('trialContactDiscord');
-        if (trialDiscord) trialDiscord.title = L.trialContactCopyHint;
       };
 
       window.setGlobalLanguage = function(lang, source) {
@@ -140,66 +121,7 @@
           window.setGlobalLanguage(window.currentLang === 'en' ? 'es' : 'en');
         });
         document.getElementById('openPlansBtn')?.addEventListener('click', function() {
-          document.getElementById('trialContactPopup')?.classList.remove('open');
           document.getElementById('plansModal')?.classList.add('open');
-        });
-        function copyTrialContactText(text, done) {
-          function fallback() {
-            try {
-              var ta = document.createElement('textarea');
-              ta.value = text;
-              ta.style.position = 'fixed';
-              ta.style.opacity = '0';
-              document.body.appendChild(ta);
-              ta.select();
-              document.execCommand('copy');
-              document.body.removeChild(ta);
-              done(true);
-            } catch (e) { done(false); }
-          }
-          try {
-            if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext) {
-              navigator.clipboard.writeText(text).then(function() { done(true); }, function() { fallback(); });
-            } else {
-              fallback();
-            }
-          } catch (e) { fallback(); }
-        }
-        document.getElementById('trialContactBtn')?.addEventListener('click', function(e) {
-          e.stopPropagation();
-          closeConfigDropdowns();
-          var popup = document.getElementById('trialContactPopup');
-          if (!popup) return;
-          var willOpen = !popup.classList.contains('open');
-          popup.classList.toggle('open');
-          if (willOpen) {
-            try {
-              var btn = document.getElementById('trialContactBtn');
-              var r = btn ? btn.getBoundingClientRect() : null;
-              var left = r ? r.left : 18, top = r ? (r.bottom + 8) : 60;
-              popup.style.left = left + 'px';
-              popup.style.top = top + 'px';
-              var w = popup.offsetWidth || 260;
-              if (left + w > window.innerWidth - 8) {
-                left = Math.max(8, window.innerWidth - w - 8);
-                popup.style.left = left + 'px';
-              }
-            } catch (err) {}
-          }
-        });
-        document.getElementById('trialContactDiscord')?.addEventListener('click', function() {
-          var el = document.getElementById('trialContactDiscord');
-          copyTrialContactText('@DANIFU777', function() {
-            if (!el) return;
-            var L = (window.currentLang === 'en') ? I18N.en : I18N.es;
-            el.classList.add('copied');
-            el.textContent = L.trialContactCopied;
-            setTimeout(function() {
-              var L2 = (window.currentLang === 'en') ? I18N.en : I18N.es;
-              el.classList.remove('copied');
-              el.textContent = L2.trialContactDiscord;
-            }, 1200);
-          });
         });
         document.getElementById('closePlansBtn')?.addEventListener('click', function() {
           document.getElementById('plansModal')?.classList.remove('open');
@@ -215,9 +137,6 @@
         document.addEventListener('click', function(e) {
           if (!e.target.closest('#dominon-config-dropdown,#quantis-config-dropdown,#dominonConfigBtn,#quantisConfigBtn')) {
             closeConfigDropdowns();
-          }
-          if (!e.target.closest('#trialContactPopup,#trialContactBtn')) {
-            document.getElementById('trialContactPopup')?.classList.remove('open');
           }
         });
         window.applyGlobalStaticLanguage();

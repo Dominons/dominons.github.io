@@ -217,6 +217,14 @@
       }
       const actions = document.getElementById('notepadActions');
       if (actions) actions.style.display = window.canUseLocalBackup() ? 'flex' : 'none';
+      
+      // Update premium badge visibility
+      var isPremium = window.isPremiumPlan && window.isPremiumPlan();
+      ['premium-badge', 'kanban-premium-badge', 'quantis-premium-badge'].forEach(function(id) {
+        var el = document.getElementById(id);
+        if (el) el.classList.toggle('hidden', !isPremium);
+      });
+
       if (typeof window.initGeminiAssistant === 'function') window.initGeminiAssistant();
       if (typeof window.renderTabs === 'function') window.renderTabs();
       if (typeof window.qApplyPlanLimits === 'function') window.qApplyPlanLimits();
