@@ -2510,6 +2510,8 @@
         color: var(--quantis-faint);
         user-select: none;
       }
+      #quantis-view:not(.light-theme) #quantis-clock { color: #fff; }
+      #quantis-view.light-theme #quantis-clock { color: #18181b; }
       #toggleMusicPanelQuantis {
         background: transparent;
         border: 1px solid rgba(168,85,247,0.35);
@@ -3564,6 +3566,24 @@ html, body { max-width: 100%; overflow-x: hidden; }
 .kanban-card small { color:#c084fc; }
 .task-edit { position:absolute; top:8px; right:8px; padding:5px; border:0; }
 @media(max-width:750px) { .kanban-main{padding:16px}.kanban-columns{grid-template-columns:1fr}.kanban-title,.kanban-project>header{align-items:stretch;flex-direction:column}.kanban-header{padding:12px}.kanban-brand{display:none} }
+@media(max-width:700px) {
+  .kanban-header { flex-wrap:wrap; gap:6px; padding:8px; }
+  .kanban-header nav { gap:4px; }
+  .kanban-header nav .glow-button,
+  .kanban-header-actions .glow-button { padding:4px 7px; font-size:10px; }
+  .kanban-header-actions { width:100%; justify-content:flex-end; flex-wrap:wrap; gap:4px; }
+  .kanban-backup-btn { width:26px; height:26px; }
+  .kanban-theme-swatch { width:20px; height:20px; }
+}
+@media(max-width:480px) {
+  .kanban-header nav .glow-button,
+  .kanban-header-actions .glow-button { padding:3px 5px; font-size:9px; }
+  .kanban-header-actions { gap:3px; }
+  .kanban-backup-btn { width:24px; height:24px; }
+  .kanban-theme-swatch { width:18px; height:18px; }
+  #kanban-new-project { width:28px; height:26px; padding:3px; font-size:0; }
+  #kanban-new-project i { font-size:11px; margin:0; }
+}
 
 /* Scrollbars discretas y consistentes con el bloc de notas. */
 * { scrollbar-width:thin; scrollbar-color:rgba(168,85,247,.55) rgba(20,20,24,.8); }
