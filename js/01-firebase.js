@@ -2,7 +2,7 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js";
     import { getAuth, onAuthStateChanged, signInWithPopup, GoogleAuthProvider, signOut } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-auth.js";
     import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-analytics.js";
-    import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js";
+    import { getFirestore, doc, setDoc, getDoc, runTransaction } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js";
     import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-database.js";
     import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-app-check.js";
 
@@ -222,7 +222,10 @@
       var isPremium = window.isPremiumPlan && window.isPremiumPlan();
       ['premium-badge', 'kanban-premium-badge', 'quantis-premium-badge'].forEach(function(id) {
         var el = document.getElementById(id);
-        if (el) el.classList.toggle('hidden', !isPremium);
+        if (el) {
+          el.classList.toggle('hidden', !isPremium);
+          el.style.display = isPremium ? 'inline-flex' : 'none';
+        }
       });
 
       if (typeof window.initGeminiAssistant === 'function') window.initGeminiAssistant();
@@ -244,16 +247,17 @@
         document.getElementById('userAvatar').src = user.photoURL;
 
         window.applyMembershipPlan(await detectUserPlan(user));
+        // Recarga el workspace de Quantis con el UID real del usuario:
+        // en la carga inicial qInit() corre antes de que Firebase resuelva la
+        // sesión, así que aquí se asegura que cada usuario vea su propio proyecto.
+        window.qReloadWorkspace?.();
+        await bootstrapLocalDataToCloud();
         await loadNotepadMetadataFromCloud();
         if (typeof window.switchTab === 'function') {
           window.switchTab(window.activeTab, { skipSave: true });
         } else {
           window.loadNote(window.activeTab);
         }
-        // Recarga el workspace de Quantis con el UID real del usuario:
-        // en la carga inicial qInit() corre antes de que Firebase resuelva la
-        // sesión, así que aquí se asegura que cada usuario vea su propio proyecto.
-        window.qReloadWorkspace?.();
         window.qLoadFromFirebase?.();
 
       } else {
@@ -397,6 +401,72 @@
         updateNotepadHeader(window.activeTab);
       } catch (error) {
         console.error("Error cargando configuración del bloc de notas desde la nube:", error);
+      }
+    }
+
+    async function bootstrapLocalDataToCloud() {
+      if (!window.isPremiumPlan() || !auth.currentUser) return;
+      const uid = auth.currentUser.uid;
+      const markerRef = doc(db, "users", uid, "syncState", "initialLocalUpload");
+      let hasLocalData = false;
+      const notePages = {};
+      for (let i = 1; i <= window.maxPages; i++) {
+        const value = localStorage.getItem('notepad_page_' + uid + '_' + i);
+        if (value !== null && value !== '') {
+          notePages[i] = value;
+          hasLocalData = true;
+        }
+      }
+      const kanbanRaw = localStorage.getItem('dominon_kanban_projects_' + uid);
+      let kanbanProjects = [];
+      try {
+        kanbanProjects = JSON.parse(kanbanRaw || '[]');
+        if (Array.isArray(kanbanProjects) && kanbanProjects.length) hasLocalData = true;
+      } catch (error) { kanbanProjects = []; }
+      let quantisData = null;
+      try {
+        quantisData = JSON.parse(localStorage.getItem('quantis_local_data_' + uid) || 'null');
+        if (quantisData && (quantisData.projects?.length || Object.keys(quantisData.canvasData || {}).length > 3 ||
+            Object.keys(quantisData.drawings || {}).length)) hasLocalData = true;
+      } catch (error) { quantisData = null; }
+      if (!hasLocalData) return;
+
+      try {
+        const claimed = await runTransaction(db, async function(transaction) {
+          const marker = await transaction.get(markerRef);
+          if (marker.exists() && marker.data().status !== 'failed') return false;
+          transaction.set(markerRef, { status: 'uploading', startedAt: Date.now() });
+          return true;
+        });
+        if (!claimed) return;
+
+        await Promise.all(Array.from({ length: window.maxPages }, function(_, index) {
+          const page = String(index + 1);
+          return setDoc(doc(db, "users", uid, "notas", "pagina-" + page),
+            { content: notePages[page] || "", updatedAt: Date.now() });
+        }));
+        await setDoc(doc(db, "users", uid, "notas", "metadata"), {
+          createdPagesCount: window.createdPagesCount,
+          activeTab: window.activeTab,
+          updatedAt: Date.now()
+        });
+        await setDoc(doc(db, "users", uid, "kanban", "board"),
+          { projects: kanbanProjects, savedAt: Date.now() });
+        if (typeof window.setKanbanProjects === 'function') window.setKanbanProjects(kanbanProjects, false);
+        const workspace = quantisData || window.QS || {};
+        await setDoc(doc(db, "users", uid, "quantis", "workspace"), {
+          projects: workspace.projects || [],
+          canvasData: workspace.canvasData || {},
+          drawings: workspace.drawings || {},
+          activeProj: workspace.activeProj || 0,
+          activePage: workspace.activePage || 0,
+          savedAt: Date.now()
+        });
+        await setDoc(markerRef, { status: 'complete', completedAt: Date.now() });
+        window.loadNote(window.activeTab);
+      } catch (error) {
+        console.error("Error subiendo los datos locales iniciales:", error);
+        try { await setDoc(markerRef, { status: 'failed', failedAt: Date.now() }); } catch (markerError) {}
       }
     }
 
