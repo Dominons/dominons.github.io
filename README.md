@@ -38,21 +38,21 @@ Todo lo del plan Normal **más**:
 - **Sincronización automática en la nube (Firebase)** para:
   - Bloc de Notas (Firestore)
   - Kanban (Firestore)
-  - Quantis (Realtime Database)
+  - Quantis (Firestore)
   - Gemini (Firestore)
 
 ---
 
 ## Características principales
 - Autenticación Google (Firebase Auth).
-- Guardado local y en la nube (Firestore / RealtimeDB) según plan de membresía.
+- Guardado local y en la nube (Firestore) según plan de membresía.
 - Quantis: canvas con herramientas de dibujo y guardado local de trazos para todos los planes; Premium lo sincroniza en Firebase.
 - Kanban: proyectos con descripción y prioridad; tareas editables con prioridad y fecha límite, movibles entre columnas; Premium lo sincroniza.
 - Bloc de notas con pestañas (hasta 10); Premium sincroniza cada nota.
 - Panel orbital con reloj, TradingView, calculadora, Pomodoro y reproductor MP3 local.
 - Gemini AI: sidebar persistente, guarda API key local, historial de chat; Premium sincroniza el historial.
 - Temas de color (6 opciones), animaciones activables/desactivables, responsive mobile/desktop.
-- Export/Import JSON disponible en **ambos planes** para Notepad, Kanban y Quantis.Por hacer, En progreso y Completado. Incluye búsqueda, temas y guardado local; Premium sincroniza los proyectos en Firestore.
+- Export/Import JSON disponible en **ambos planes** para Notepad, Kanban y Quantis. Kanban incluye búsqueda, temas y guardado local; Premium sincroniza los proyectos en Firestore.
 - Bloc de notas con pestañas y guardado local; Premium sincroniza las notas en Firestore.
 - Asistente Gemini (Google Generative Language) con encriptación local de la API key e historial local; Premium sincroniza los chats.
 - Reproductor de audio local (arrastrar MP3s).
