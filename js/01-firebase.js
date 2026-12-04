@@ -2,7 +2,7 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js";
     import { getAuth, onAuthStateChanged, signInWithPopup, GoogleAuthProvider, signOut } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-auth.js";
     import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-analytics.js";
-    import { getFirestore, doc, setDoc, getDoc, runTransaction } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js";
+    import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js";
     import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-database.js";
     import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-app-check.js";
 
@@ -223,8 +223,8 @@
       ['premium-badge', 'kanban-premium-badge', 'quantis-premium-badge'].forEach(function(id) {
         var el = document.getElementById(id);
         if (el) {
-          el.classList.toggle('hidden', !isPremium);
-          el.style.display = isPremium ? 'inline-flex' : 'none';
+          if (isPremium) el.classList.remove('hidden');
+          else el.classList.add('hidden');
         }
       });
 
@@ -251,7 +251,8 @@
         // en la carga inicial qInit() corre antes de que Firebase resuelva la
         // sesión, así que aquí se asegura que cada usuario vea su propio proyecto.
         window.qReloadWorkspace?.();
-        await bootstrapLocalDataToCloud();
+        await new Promise(function(resolve) { setTimeout(resolve, CLOUD_AUTOSAVE_DELAY_MS); });
+        await uploadLocalDataToCloud();
         await loadNotepadMetadataFromCloud();
         if (typeof window.switchTab === 'function') {
           window.switchTab(window.activeTab, { skipSave: true });
@@ -285,7 +286,7 @@
     }
     
     let cloudSaveTimeout;
-    const CLOUD_AUTOSAVE_DELAY_MS = 30000;
+    const CLOUD_AUTOSAVE_DELAY_MS = 5000;
     const dirtyNoteTabs = new Set();
     let isNotepadHydrated = false;
 
@@ -342,9 +343,10 @@
       if (!window.isPremiumPlan() || !window.auth || !window.auth.currentUser) return;
       clearTimeout(cloudSaveTimeout);
       cloudSaveTimeout = setTimeout(function() {
-        flushDirtyNotesToCloud();
+        uploadLocalDataToCloud();
       }, CLOUD_AUTOSAVE_DELAY_MS);
     }
+    window.scheduleCloudSync = scheduleCloudNoteSync;
 
     window.loadNote = async function(tabNum) {
       const notepadEl = document.getElementById('notepad');
@@ -404,10 +406,9 @@
       }
     }
 
-    async function bootstrapLocalDataToCloud() {
+    async function uploadLocalDataToCloud() {
       if (!window.isPremiumPlan() || !auth.currentUser) return;
       const uid = auth.currentUser.uid;
-      const markerRef = doc(db, "users", uid, "syncState", "initialLocalUpload");
       let hasLocalData = false;
       const notePages = {};
       for (let i = 1; i <= window.maxPages; i++) {
@@ -432,14 +433,6 @@
       if (!hasLocalData) return;
 
       try {
-        const claimed = await runTransaction(db, async function(transaction) {
-          const marker = await transaction.get(markerRef);
-          if (marker.exists() && marker.data().status !== 'failed') return false;
-          transaction.set(markerRef, { status: 'uploading', startedAt: Date.now() });
-          return true;
-        });
-        if (!claimed) return;
-
         await Promise.all(Array.from({ length: window.maxPages }, function(_, index) {
           const page = String(index + 1);
           return setDoc(doc(db, "users", uid, "notas", "pagina-" + page),
@@ -462,11 +455,9 @@
           activePage: workspace.activePage || 0,
           savedAt: Date.now()
         });
-        await setDoc(markerRef, { status: 'complete', completedAt: Date.now() });
         window.loadNote(window.activeTab);
       } catch (error) {
         console.error("Error subiendo los datos locales iniciales:", error);
-        try { await setDoc(markerRef, { status: 'failed', failedAt: Date.now() }); } catch (markerError) {}
       }
     }
 
@@ -480,11 +471,7 @@
 
       if (window.isPremiumPlan() && window.auth && window.auth.currentUser) {
         dirtyNoteTabs.add(targetTab);
-        if (options && options.immediateCloud) {
-          await flushDirtyNotesToCloud();
-        } else {
-          scheduleCloudNoteSync();
-        }
+        scheduleCloudNoteSync();
       }
     };
 

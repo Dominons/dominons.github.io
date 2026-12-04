@@ -17,7 +17,7 @@
   var stages = [["todo","Por hacer"],["doing","En progreso"],["done","Completado"]];
   function save() {
     localStorage.setItem(key, JSON.stringify(projects));
-    if (window.isPremiumPlan && window.isPremiumPlan() && window.saveKanbanCloud) window.saveKanbanCloud(projects);
+    if (window.isPremiumPlan && window.isPremiumPlan() && window.scheduleCloudSync) window.scheduleCloudSync();
   }
   function backupAllowed() {
     return !!(window.canUseLocalBackup && window.canUseLocalBackup());

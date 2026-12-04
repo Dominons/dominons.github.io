@@ -726,10 +726,13 @@
       qPersistWorkspace();
       if (window.isPremiumPlan && window.isPremiumPlan()) {
         window.pulseCloudLoader('quantisSaveLoader');
-        clearTimeout(window._qCloudSaveTimer);
-        window._qCloudSaveTimer = setTimeout(function() {
-          window.qSaveToFirebase?.();
-        }, 1200);
+        if (window.scheduleCloudSync) window.scheduleCloudSync();
+        else {
+          clearTimeout(window._qCloudSaveTimer);
+          window._qCloudSaveTimer = setTimeout(function() {
+            window.qSaveToFirebase?.();
+          }, 5000);
+        }
       }
     }
 
