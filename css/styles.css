@@ -909,6 +909,9 @@
     .icon-square-btn:hover {
       background: rgba(168,85,247,0.14);
     }
+    #githubRepoBtn {
+      text-decoration: none;
+    }
     #plansModal {
       position: fixed;
       inset: 0;
