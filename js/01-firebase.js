@@ -252,7 +252,7 @@
         // sesión, así que aquí se asegura que cada usuario vea su propio proyecto.
         window.qReloadWorkspace?.();
         await new Promise(function(resolve) { setTimeout(resolve, CLOUD_AUTOSAVE_DELAY_MS); });
-        await uploadLocalDataToCloud();
+        await syncLocalDataOnLogin();
         await loadNotepadMetadataFromCloud();
         if (typeof window.switchTab === 'function') {
           window.switchTab(window.activeTab, { skipSave: true });
@@ -289,6 +289,10 @@
     const CLOUD_AUTOSAVE_DELAY_MS = 5000;
     const dirtyNoteTabs = new Set();
     let isNotepadHydrated = false;
+
+    function localCloudDirtyKey() {
+      return 'dominon_cloud_dirty_' + (auth.currentUser ? auth.currentUser.uid : 'guest');
+    }
 
     function noteCacheKey(tabNum) {
       return storageKeyForUser('notepad_page_') + '_' + String(tabNum);
@@ -341,6 +345,7 @@
 
     function scheduleCloudNoteSync() {
       if (!window.isPremiumPlan() || !window.auth || !window.auth.currentUser) return;
+      localStorage.setItem(localCloudDirtyKey(), '1');
       clearTimeout(cloudSaveTimeout);
       cloudSaveTimeout = setTimeout(function() {
         uploadLocalDataToCloud();
@@ -430,7 +435,7 @@
         if (quantisData && (quantisData.projects?.length || Object.keys(quantisData.canvasData || {}).length > 3 ||
             Object.keys(quantisData.drawings || {}).length)) hasLocalData = true;
       } catch (error) { quantisData = null; }
-      if (!hasLocalData) return;
+      if (!hasLocalData) return false;
 
       try {
         await Promise.all(Array.from({ length: window.maxPages }, function(_, index) {
@@ -456,8 +461,32 @@
           savedAt: Date.now()
         });
         window.loadNote(window.activeTab);
+        localStorage.removeItem(localCloudDirtyKey());
+        return true;
       } catch (error) {
         console.error("Error subiendo los datos locales iniciales:", error);
+        return false;
+      }
+    }
+
+    async function syncLocalDataOnLogin() {
+      if (!window.isPremiumPlan() || !auth.currentUser) return;
+      const uid = auth.currentUser.uid;
+      const dirty = localStorage.getItem(localCloudDirtyKey()) === '1';
+      if (dirty) {
+        await uploadLocalDataToCloud();
+        return;
+      }
+      try {
+        const cloudDocs = await Promise.all([
+          getDoc(doc(db, "users", uid, "notas", "pagina-1")),
+          getDoc(doc(db, "users", uid, "kanban", "board")),
+          getDoc(doc(db, "users", uid, "quantis", "workspace"))
+        ]);
+        const cloudHasData = cloudDocs.some(function(snapshot) { return snapshot.exists(); });
+        if (!cloudHasData) await uploadLocalDataToCloud();
+      } catch (error) {
+        console.error("Error comprobando datos cloud al iniciar sesión:", error);
       }
     }
 
