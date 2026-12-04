@@ -466,7 +466,7 @@
       z-index: 10;
       position: sticky;
       top: 0;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;  /* Changed from wrap to nowrap for better mobile experience */
       gap: 6px;
     }
     #main-dashboard-view .top-left,
@@ -474,7 +474,7 @@
       display: flex;
       align-items: center;
       gap: 10px;
-      flex-wrap: wrap;
+      /* Removed flex-wrap: wrap for better mobile experience */
     }
         #main-dashboard-view .user-info {
       display: flex;
