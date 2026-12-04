@@ -219,11 +219,11 @@
       if (actions) actions.style.display = window.canUseLocalBackup() ? 'flex' : 'none';
       
       // Update premium badge visibility
-    var isPremium = window.isPremiumPlan;
-    ['premium-badge', 'kanban-premium-badge', 'quantis-premium-badge'].forEach(function(id) {
-      var el = document.getElementById(id);
-      if (el) el.classList.toggle('hidden', !isPremium);
-    });
+      var isPremium = window.isPremiumPlan && window.isPremiumPlan();
+      ['premium-badge', 'kanban-premium-badge', 'quantis-premium-badge'].forEach(function(id) {
+        var el = document.getElementById(id);
+        if (el) el.classList.toggle('hidden', !isPremium);
+      });
 
       if (typeof window.initGeminiAssistant === 'function') window.initGeminiAssistant();
       if (typeof window.renderTabs === 'function') window.renderTabs();
@@ -244,6 +244,7 @@
         document.getElementById('userAvatar').src = user.photoURL;
 
         window.applyMembershipPlan(await detectUserPlan(user));
+        await loadNotepadMetadataFromCloud();
         if (typeof window.switchTab === 'function') {
           window.switchTab(window.activeTab, { skipSave: true });
         } else {
@@ -324,6 +325,8 @@
             dirtyNoteTabs.delete(tab);
           }
         }));
+        await setDoc(doc(window.db, "users", window.auth.currentUser.uid, "notas", "metadata"),
+          { createdPagesCount: window.createdPagesCount, activeTab: window.activeTab, updatedAt: Date.now() }, { merge: true });
       } catch (error) {
         console.error("Error guardando notas en la nube:", error);
       } finally {
@@ -365,11 +368,37 @@
             notepadEl.value = cloudContent;
             saveNoteToCache(targetTab, cloudContent);
           }
+        } else if (cached !== null && cached !== "") {
+          dirtyNoteTabs.add(targetTab);
+          await flushDirtyNotesToCloud();
         }
       } catch (error) {
         console.error("Error cargando nota desde la nube:", error);
       }
     };
+
+    async function loadNotepadMetadataFromCloud() {
+      if (!window.isPremiumPlan() || !window.auth || !window.auth.currentUser) return;
+      try {
+        const metadataRef = doc(window.db, "users", window.auth.currentUser.uid, "notas", "metadata");
+        const metadataSnap = await getDoc(metadataRef);
+        if (!metadataSnap.exists()) return;
+        const data = metadataSnap.data();
+        const count = parseInt(data.createdPagesCount, 10);
+        if (!Number.isInteger(count) || count < 1) return;
+        window.createdPagesCount = Math.min(count, window.maxPages);
+        localStorage.setItem(storageKeyForUser('danifu_pages_count_'), window.createdPagesCount);
+        const active = parseInt(data.activeTab, 10);
+        if (Number.isInteger(active) && active >= 1 && active <= window.createdPagesCount) {
+          window.activeTab = String(active);
+          localStorage.setItem(storageKeyForUser('danifu_active_tab_'), window.activeTab);
+        }
+        window.renderTabs();
+        updateNotepadHeader(window.activeTab);
+      } catch (error) {
+        console.error("Error cargando configuración del bloc de notas desde la nube:", error);
+      }
+    }
 
     window.saveCurrentNote = async function(options) {
       const notepadEl = document.getElementById('notepad');
@@ -552,6 +581,17 @@
       localStorage.setItem(storageKeyForUser('danifu_active_tab_'), window.activeTab);
       updateNotepadHeader(window.activeTab);
       window.loadNote(window.activeTab);
+      if (window.isPremiumPlan() && window.auth && window.auth.currentUser) {
+        clearTimeout(cloudSaveTimeout);
+        cloudSaveTimeout = setTimeout(async function() {
+          try {
+            await setDoc(doc(window.db, "users", window.auth.currentUser.uid, "notas", "metadata"),
+              { createdPagesCount: window.createdPagesCount, activeTab: window.activeTab, updatedAt: Date.now() }, { merge: true });
+          } catch (error) {
+            console.error("Error guardando configuración del bloc de notas:", error);
+          }
+        }, 500);
+      }
     };
     window.maxPages = window.getPlanLimits ? window.getPlanLimits().maxNotepadPages : 3;
 

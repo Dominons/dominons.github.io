@@ -109,6 +109,23 @@
   function render() {
     var filter = (search.value || "").toLowerCase();
     root.innerHTML = "";
+    projects = projects.filter(function (project) {
+      return project && typeof project === "object" && typeof project.name === "string";
+    }).map(function (project) {
+      return Object.assign({}, project, {
+        description: typeof project.description === "string" ? project.description : "",
+        priority: typeof project.priority === "string" ? project.priority : "Media",
+        tasks: Array.isArray(project.tasks) ? project.tasks.filter(function (task) {
+          return task && typeof task === "object" && typeof task.name === "string";
+        }).map(function (task) {
+          return Object.assign({}, task, {
+            description: typeof task.description === "string" ? task.description : "",
+            priority: typeof task.priority === "string" ? task.priority : "Media",
+            stage: ["todo", "doing", "done"].indexOf(task.stage) !== -1 ? task.stage : "todo"
+          });
+        }) : []
+      });
+    });
     projects.filter(function (p) { return (p.name + " " + p.description + " " + p.tasks.map(function(t){return t.name+" "+t.description;}).join(" ")).toLowerCase().includes(filter); }).forEach(function (project) {
       var section = document.createElement("section");
       section.className = "kanban-project";

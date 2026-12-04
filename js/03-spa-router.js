@@ -3,8 +3,17 @@
     // --- SPA ROUTER (3-VIEW SWITCHER) ---
     // =========================================================
     // New 3-view router — add/remove .hidden-view cleanly across all views with fade transitions
+    var pendingViewTimer = null;
+    var requestedViewId = null;
+
     window.switchAppView = function(targetViewId) {
       var ALL_VIEWS = ['main-dashboard-view', 'kanban-view', 'quantis-view'];
+      if (ALL_VIEWS.indexOf(targetViewId) === -1) return;
+      requestedViewId = targetViewId;
+      if (pendingViewTimer !== null) {
+        clearTimeout(pendingViewTimer);
+        pendingViewTimer = null;
+      }
       var currentActiveView = null;
 
       // 1. Identificar la vista que está visible actualmente
@@ -27,7 +36,9 @@
         // Esperar a que termine la transición de salida (0.5s animado / 0ms estático)
         var exitMs = 500;
         try { if (document.documentElement.classList.contains('anim-off')) exitMs = 0; } catch (e) {}
-        setTimeout(function() {
+        pendingViewTimer = setTimeout(function() {
+          pendingViewTimer = null;
+          if (requestedViewId !== targetViewId) return;
           currentActiveView.classList.add('hidden-view');
           currentActiveView.classList.remove('view-invisible');
 
