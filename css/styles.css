@@ -466,7 +466,7 @@
       z-index: 10;
       position: sticky;
       top: 0;
-      flex-wrap: nowrap;  /* Changed from wrap to nowrap for better mobile experience */
+      flex-wrap: wrap;
       gap: 6px;
     }
     #main-dashboard-view .top-left,
@@ -474,7 +474,7 @@
       display: flex;
       align-items: center;
       gap: 10px;
-      /* Removed flex-wrap: wrap for better mobile experience */
+      flex-wrap: wrap;
     }
         #main-dashboard-view .user-info {
       display: flex;
@@ -2578,6 +2578,9 @@
         overflow: hidden;
         flex-shrink: 0;
       }
+      #quantis-view.q-mobile-sidebar-collapsed #quantis-sidebar {
+        display: none;
+      }
       #quantis-sidebar-header {
         padding: 12px 14px 8px;
         display: flex;
@@ -2651,9 +2654,21 @@
       /* Variantes de prueba móvil, seleccionables mediante una clase en html. */
       @media (max-width: 700px) {
         #quantis-view #quantis-viewport { touch-action: none; }
-        #quantis-view { --q-ui-scale: 1; }
+        #quantis-view { --q-ui-scale: 0.82; }
         #quantis-view #quantis-header, #quantis-view #quantis-sidebar, #quantis-view #quantis-viewport { font-size: calc(1em * var(--q-ui-scale)); }
-        #quantis-view #quantis-header { padding-left: calc(8px * var(--q-ui-scale)); padding-right: calc(8px * var(--q-ui-scale)); }
+        #quantis-view #quantis-header { padding-left: 4px; padding-right: 4px; }
+        #quantis-view #quantis-nav-right { min-width: 0; gap: 3px; }
+        #quantis-view #quantis-tools { gap: 3px; min-width: 0; }
+        #quantis-view #quantis-tools .q-tool-btn,
+        #quantis-view #quantis-tools .icon-square-btn,
+        #quantis-view #toggleMusicPanelQuantis {
+          width: 26px;
+          min-width: 26px;
+          height: 26px;
+          padding: 2px;
+          font-size: 9px;
+        }
+        #quantis-view #quantis-nav-left .glow-button { padding: 4px 6px; font-size: 10px; }
         #quantis-view #quantis-sidebar-header, #quantis-view #q-projects-list { font-size: calc(1em * var(--q-ui-scale)); }
         #quantis-view #quantis-sidebar { width: calc(112px * var(--q-ui-scale)); min-width: calc(112px * var(--q-ui-scale)); }
         #quantis-view.q-mobile-sidebar-collapsed #quantis-sidebar { display: none; }
@@ -2679,6 +2694,23 @@
         html.q-mobile-overlay #quantis-viewport { width: 100%; }
         html.q-mobile-overlay #quantis-sidebar-header { padding: 8px 10px; }
         html.q-mobile-overlay #q-projects-list { padding: 6px 8px; }
+      }
+      @media (max-width: 420px) {
+        #quantis-view #quantis-nav-right { gap: 2px; }
+        #quantis-view #quantis-tools { gap: 2px; }
+        #quantis-view #quantis-tools .premium-badge {
+          padding: 3px 5px;
+          font-size: 0.55em;
+        }
+        #quantis-view #quantis-tools .q-tool-btn,
+        #quantis-view #quantis-tools .icon-square-btn,
+        #quantis-view #toggleMusicPanelQuantis {
+          width: 23px;
+          min-width: 23px;
+          height: 23px;
+          font-size: 8px;
+        }
+        #quantis-view #quantis-nav-left .glow-button { padding: 3px 5px; font-size: 9px; }
       }
 
       /* ===== QUANTIS VIEWPORT / INFINITE CANVAS ===== */
