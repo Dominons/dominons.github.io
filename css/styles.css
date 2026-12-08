@@ -2877,52 +2877,55 @@
       pointer-events: none;
       overflow: hidden;
       z-index: 0;
-      opacity: 0.86;
-      contain: paint;
+      --nebula-a: rgba(168, 85, 247, 0.28);
+      --nebula-b: rgba(59, 130, 246, 0.24);
+      --nebula-c: rgba(139, 92, 246, 0.2);
+      --nebula-d: rgba(37, 99, 235, 0.18);
     }
-    .nebula-plane {
+    .orbital-nebula::before,
+    .orbital-nebula::after {
+      content: '';
       position: absolute;
-      inset: -8%;
-      width: 116%;
-      height: 116%;
+      inset: -12%;
       pointer-events: none;
-      mix-blend-mode: screen;
-      transform: translate3d(0, 0, 0);
+      will-change: opacity, transform;
     }
-    .nebula-plane-deep {
-      opacity: 0.72;
-      filter: blur(22px);
+    .orbital-nebula::before {
+      background:
+        radial-gradient(ellipse 46% 38% at 24% 30%, var(--nebula-a), transparent 72%),
+        radial-gradient(ellipse 44% 40% at 76% 68%, var(--nebula-b), transparent 74%),
+        radial-gradient(ellipse 36% 32% at 62% 24%, var(--nebula-c), transparent 70%);
+      filter: blur(28px);
+      opacity: 0.78;
     }
-    .nebula-plane-mid {
-      opacity: 0.58;
-      filter: blur(9px);
+    .orbital-nebula::after {
+      background:
+        radial-gradient(ellipse 42% 36% at 72% 28%, var(--nebula-b), transparent 72%),
+        radial-gradient(ellipse 48% 36% at 28% 72%, var(--nebula-c), transparent 74%),
+        radial-gradient(ellipse 34% 30% at 48% 52%, var(--nebula-d), transparent 68%);
+      filter: blur(36px);
+      opacity: 0.55;
     }
-    .nebula-plane-filament {
-      opacity: 0.42;
-      filter: blur(2px);
+    html.anim-on .orbital-nebula::before {
+      animation: nebulaFadeA 14s ease-in-out infinite alternate;
     }
-    html.anim-on .nebula-plane-deep {
-      animation: nebulaDriftDeep 190s ease-in-out infinite alternate;
-    }
-    html.anim-on .nebula-plane-mid {
-      animation: nebulaDriftMid 143s ease-in-out infinite alternate;
-    }
-    html.anim-on .nebula-plane-filament {
-      animation: nebulaDriftFilament 107s ease-in-out infinite alternate;
+    html.anim-on .orbital-nebula::after {
+      animation: nebulaFadeB 18s ease-in-out infinite alternate;
     }
     html.anim-off .orbital-nebula { display: none; }
-    #main-dashboard-view.light-theme .orbital-nebula { opacity: 0.48; }
-    @keyframes nebulaDriftDeep {
-      0% { opacity: 0.64; transform: translate3d(calc(-0.8% + var(--nebula-parallax-x, 0px)), calc(0.5% + var(--nebula-parallax-y, 0px)), 0) scale(1.015); }
-      100% { opacity: 0.82; transform: translate3d(calc(0.8% + var(--nebula-parallax-x, 0px)), calc(-0.5% + var(--nebula-parallax-y, 0px)), 0) scale(1.04); }
+    #main-dashboard-view.light-theme .orbital-nebula {
+      --nebula-a: rgba(20, 184, 166, 0.22);
+      --nebula-b: rgba(16, 185, 129, 0.18);
+      --nebula-c: rgba(6, 182, 212, 0.17);
+      --nebula-d: rgba(52, 211, 153, 0.15);
     }
-    @keyframes nebulaDriftMid {
-      0% { opacity: 0.46; transform: translate3d(calc(0.7% + var(--nebula-mid-x, 0px)), calc(-0.6% + var(--nebula-mid-y, 0px)), 0) scale(1.035); }
-      100% { opacity: 0.68; transform: translate3d(calc(-0.7% + var(--nebula-mid-x, 0px)), calc(0.6% + var(--nebula-mid-y, 0px)), 0) scale(1.01); }
+    @keyframes nebulaFadeA {
+      0% { opacity: 0.52; transform: scale(0.97) translate3d(-1.5%, -1%, 0); }
+      100% { opacity: 0.92; transform: scale(1.04) translate3d(1.5%, 1.2%, 0); }
     }
-    @keyframes nebulaDriftFilament {
-      0% { opacity: 0.32; transform: translate3d(calc(-0.4% + var(--nebula-filament-x, 0px)), calc(-0.5% + var(--nebula-filament-y, 0px)), 0) scale(1.01); }
-      100% { opacity: 0.52; transform: translate3d(calc(0.4% + var(--nebula-filament-x, 0px)), calc(0.5% + var(--nebula-filament-y, 0px)), 0) scale(1.025); }
+    @keyframes nebulaFadeB {
+      0% { opacity: 0.72; transform: scale(1.03) translate3d(1.2%, -1.2%, 0); }
+      100% { opacity: 0.34; transform: scale(0.96) translate3d(-1.4%, 1%, 0); }
     }
     .orbital-stage {
       position: relative;
@@ -2945,11 +2948,6 @@
       z-index: 1;
     }
     html.anim-off .orbital-stars { display: none; }
-    @media (prefers-reduced-motion: reduce) {
-      html.anim-on .nebula-plane-deep,
-      html.anim-on .nebula-plane-mid,
-      html.anim-on .nebula-plane-filament { animation-duration: 300s; }
-    }
     .orbital-clock {
       text-align: center;
       width: min(42vmin, 270px);
