@@ -5,7 +5,6 @@
     import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js";
     import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-database.js";
     import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-app-check.js";
-    import { geminiEncryptText, geminiDecryptText } from "./gemini-crypto.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyDOuLA7meYcSX7zpxHl6sA8eDGS21QD0CY",
@@ -286,7 +285,7 @@
         // El usuario cerró el popup o ya había otra solicitud en curso: no mostrar error.
         if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') return;
         console.warn('Error al iniciar sesión con Google:', error);
-        var message = 'No se pudo iniciar sesión con Google. Inténtalo de nuevo.';
+        var message = 'No se pudo iniciar sesión con Google' + (code ? ' (' + code + ')' : '') + '. Inténtalo de nuevo.';
         if (typeof window.showPlanPopup === 'function') window.showPlanPopup(message);
         else alert(message);
       });
@@ -721,13 +720,17 @@
       }
     }
 
-    // --- Cifrado local de la API Key (importado desde ./gemini-crypto.js) ---
+    // --- Cifrado local de la API Key (dependencia opcional de Gemini) ---
+    async function loadGeminiCrypto() {
+      return await import("./gemini-crypto.js");
+    }
 
     async function writeGeminiKeyForUser(apiKey) {
       var store = readGeminiKeyStore();
       var scope = getGeminiUserScope();
       if (apiKey) {
-        var enc = await geminiEncryptText(apiKey.trim());
+        var crypto = await loadGeminiCrypto();
+        var enc = await crypto.geminiEncryptText(apiKey.trim());
         if (!enc) { window.showPlanPopup('No se pudo cifrar la API Key en este navegador.'); return false; }
         store[scope] = enc;
       } else {
@@ -741,7 +744,8 @@
       var raw = readGeminiKeyStore()[getGeminiUserScope()] || '';
       if (!raw) return '';
       if (raw.indexOf('ENC0:') === 0 || raw.indexOf('ENC1:') === 0) {
-        return await geminiDecryptText(raw);
+        var crypto = await loadGeminiCrypto();
+        return await crypto.geminiDecryptText(raw);
       }
       return raw; // formato legacy (texto plano) -> se re-cifra al volver a guardar
     }
