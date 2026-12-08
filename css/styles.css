@@ -3779,8 +3779,14 @@ html, body { max-width: 100%; overflow-x: hidden; }
   }
   #main-dashboard-view .main.orbital-main.has-open.layout-large-small .orbital-layer.open[data-orbital="calculator"] .calculator-panel,
   #main-dashboard-view .main.orbital-main.has-open.layout-large-small .orbital-layer.open[data-orbital="pomodoro"] .pomodoro-panel {
+    box-sizing: border-box;
     height: 100% !important;
     min-height: 0;
+  }
+  #main-dashboard-view .main.orbital-main.has-open.layout-large-small .orbital-layer.open[data-orbital="calculator"],
+  #main-dashboard-view .main.orbital-main.has-open.layout-large-small .orbital-layer.open[data-orbital="pomodoro"] {
+    min-height: 0;
+    overflow: hidden;
   }
 }
 
