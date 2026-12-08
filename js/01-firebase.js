@@ -244,7 +244,7 @@
       if (typeof window.renderTabs === 'function') window.renderTabs();
       if (typeof window.qApplyPlanLimits === 'function') window.qApplyPlanLimits();
       if (typeof window.qUpdateDrawingControls === 'function') window.qUpdateDrawingControls();
-      if (typeof window.initKanbanForUser === 'function') return window.initKanbanForUser();
+      if (typeof window.initKanbanForUser === 'function') window.initKanbanForUser();
     };
 
     // =========================================================
@@ -258,7 +258,7 @@
         document.getElementById('userName').textContent = user.displayName;
         document.getElementById('userAvatar').src = user.photoURL;
 
-        await window.applyMembershipPlan(await detectUserPlan(user));
+        window.applyMembershipPlan(await detectUserPlan(user));
         // Recarga el workspace de Quantis con el UID real del usuario:
         // en la carga inicial qInit() corre antes de que Firebase resuelva la
         // sesión, así que aquí se asegura que cada usuario vea su propio proyecto.
@@ -274,7 +274,7 @@
         window.qLoadFromFirebase?.();
 
       } else {
-        await window.applyMembershipPlan('normal');
+        window.applyMembershipPlan('normal');
         document.getElementById('loginScreen').classList.remove('hidden');
         document.getElementById('mainApp').classList.add('hidden');
       }
