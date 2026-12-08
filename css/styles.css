@@ -3195,10 +3195,11 @@
   /* Una herramienta pequeña sola no ocupa toda la pantalla. */
   #main-dashboard-view .main.orbital-main.has-open .orbital-layer.open.solo[data-orbital="calculator"],
   #main-dashboard-view .main.orbital-main.has-open .orbital-layer.open.solo[data-orbital="pomodoro"] {
-    flex: 0 0 auto;
-    align-self: center;
-    width: 320px;
-    height: auto;
+    flex: 1 1 auto;
+    align-self: stretch;
+    width: min(320px, 100%);
+    height: 100%;
+    min-height: 320px;
   }
   #main-dashboard-view .main.orbital-main.has-open .orbital-layer.open.solo[data-orbital="calculator"] > .calculator-panel {
     width: 320px;
@@ -3206,9 +3207,10 @@
     flex: 0 0 auto;
   }
   #main-dashboard-view .main.orbital-main.has-open .orbital-layer.open.solo[data-orbital="pomodoro"] > .pomodoro-panel {
-    width: 320px;
-    height: 170px;
-    flex: 0 0 auto;
+    width: 100%;
+    height: 100%;
+    flex: 1;
+    min-height: 0;
   }
 
   /* Calculadora y Pomodoro solos: widgets compactos uno junto al otro. */
@@ -3229,7 +3231,9 @@
     height: 320px;
   }
   #main-dashboard-view .main.orbital-main.has-open:has(.orbital-layer[data-orbital="calculator"].open):has(.orbital-layer[data-orbital="pomodoro"].open):not(:has(.orbital-layer[data-orbital="trading"].open, .orbital-layer[data-orbital="notepad"].open, .orbital-layer[data-orbital="gemini"].open)) .pomodoro-panel {
-    height: 170px;
+    height: 100%;
+    flex: 1;
+    min-height: 0;
   }
 
   /* Una grande con ambas pequeñas: filas distintas, sin superposición. */
@@ -3249,7 +3253,9 @@
     height: 310px;
   }
   #main-dashboard-view .main.orbital-main.has-open.layout-large-small .orbital-layer.open[data-orbital="pomodoro"] .pomodoro-panel {
-    height: 170px;
+    height: 100%;
+    flex: 1;
+    min-height: 0;
   }
 }
 
@@ -3581,7 +3587,8 @@ html, body { max-width: 100%; overflow-x: hidden; }
   /* Las pequeñas se mantienen compactas en el lateral. */
   #main-dashboard-view .main.orbital-main.has-open .orbital-layer.open[data-orbital="calculator"] .calculator-panel,
   #main-dashboard-view .main.orbital-main.has-open .orbital-layer.open[data-orbital="pomodoro"] .pomodoro-panel {
-    height: auto;
+    height: 100%;
+    flex: 1;
     min-height: 0;
   }
 }
