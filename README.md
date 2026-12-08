@@ -136,8 +136,7 @@ https://dominons.github.io
 1. Firebase
    - Crea un proyecto Firebase en https://console.firebase.google.com
    - Habilita Authentication / Sign-in method → Google
-   - Crea Firestore (modo producción o test según tu control) y Realtime Database si vas a usar esas funciones
-   - Habilita App Check y crea el proveedor reCAPTCHA/Enterprise si usas App Check
+   - El proyecto Firebase usado por esta aplicación ya tiene configuradas las reglas de seguridad de Firestore/Realtime Database y App Check. Si conectas otro proyecto Firebase, configura allí sus propias reglas y App Check.
    - Copia la configuración del proyecto (apiKey, authDomain, projectId, databaseURL, storageBucket, messagingSenderId, appId, measurementId)
    - Reemplaza el objeto `firebaseConfig` en `js/01-firebase.js` por tu configuración OR (más seguro) extrae la configuración a un archivo `js/firebase-config.js` y añádelo al .gitignore/localmente inyectado por CI.
 
@@ -147,8 +146,8 @@ https://dominons.github.io
    - En entornos públicos/prod considera un proxy server para esconder la API key y aplicar límites.
 
 3. Restricciones y seguridad
-   - Aunque Firebase publica `apiKey` en el cliente (comportamiento normal), no expongas claves de App Check o reCAPTCHA Enterprise sensibles en repositorios públicos: considera variables de entorno y despliegue seguro.
-   - Recomendación: restringe las API keys por dominio en la consola Google; rota claves si ya fueron expuestas.
+   - La autorización de los datos en la nube se aplica mediante las reglas ya configuradas en Firebase: cada usuario solo puede acceder y modificar sus propios datos. La consola del navegador no concede permisos adicionales; las operaciones se validan en Firebase.
+   - App Check también está configurado para el proyecto. La `apiKey` de Firebase es parte de la configuración cliente; no equivale a una credencial con permisos administrativos.
 
 ---
 
@@ -165,8 +164,8 @@ https://dominons.github.io
 
 ## Buenas prácticas y recomendadas antes de desplegar en producción
 - No dejar claves sensibles o App Check tokens en el repo público.
-- Habilitar reglas de seguridad en Firestore/RTDB.
-- Configurar límites y restricciones en la API Key de Google (origin, referer).
+- Las reglas de seguridad de Firestore/RTDB y App Check ya están configurados para el proyecto Firebase actual.
+- Configurar límites y restricciones en la API Key de Google para Gemini (origin, referer).
 - Usar un proceso de build que inyecte configuración desde variables de entorno (GitHub Actions/CD).
 - Añadir monitoreo de errores y métricas (Sentry, Google Analytics con privacidad respetada).
 
