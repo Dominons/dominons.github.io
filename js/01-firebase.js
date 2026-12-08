@@ -118,7 +118,13 @@
       if (!window.isPremiumPlan() || !auth.currentUser || !window.setKanbanProjects) return;
       try {
         var snap = await getDoc(doc(db, "users", auth.currentUser.uid, "kanban", "board"));
-        if (snap.exists() && Array.isArray(snap.data().projects)) window.setKanbanProjects(snap.data().projects, false);
+        if (!snap.exists() || !Array.isArray(snap.data().projects)) return;
+        // No pisar cambios locales que todavía no se subieron a la nube.
+        if (localStorage.getItem('dominon_cloud_dirty_' + auth.currentUser.uid) === '1') return;
+        var cloudSavedAt = Number(snap.data().savedAt) || 0;
+        var localSavedAt = typeof window.getKanbanLocalSavedAt === 'function' ? window.getKanbanLocalSavedAt() : 0;
+        if (localSavedAt > cloudSavedAt) return;
+        window.setKanbanProjects(snap.data().projects, false, cloudSavedAt);
       } catch (error) { console.warn("Error cargando Kanban desde Firebase:", error); }
     };
 
@@ -268,7 +274,17 @@
       }
     });
 
-    document.getElementById('googleSignInBtn').onclick = () => signInWithPopup(auth, provider);
+    document.getElementById('googleSignInBtn').onclick = () => {
+      signInWithPopup(auth, provider).catch(function(error) {
+        var code = error && error.code ? error.code : '';
+        // El usuario cerró el popup o ya había otra solicitud en curso: no mostrar error.
+        if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') return;
+        console.warn('Error al iniciar sesión con Google:', error);
+        var message = 'No se pudo iniciar sesión con Google. Inténtalo de nuevo.';
+        if (typeof window.showPlanPopup === 'function') window.showPlanPopup(message);
+        else alert(message);
+      });
+    };
     document.getElementById('logoutBtn').onclick = async () => {
       await flushDirtyNotesToCloud();
       await signOut(auth);
@@ -586,7 +602,7 @@
 
     window.exportNotepadBackup = function() {
       if (!notepadBackupAllowed()) {
-        window.showPlanPopup('El respaldo del Bloc de Notas requiere Premium.');
+        window.showPlanPopup('El respaldo del Bloc de Notas no está disponible en tu plan actual.');
         return;
       }
       const note = document.getElementById('notepad');
@@ -611,7 +627,7 @@
 
     window.importNotepadBackup = function(file) {
       if (!notepadBackupAllowed()) {
-        window.showPlanPopup('El respaldo del Bloc de Notas requiere Premium.');
+        window.showPlanPopup('El respaldo del Bloc de Notas no está disponible en tu plan actual.');
         return;
       }
       if (!file) return;
@@ -647,7 +663,7 @@
 
     document.getElementById('exportNoteBtn')?.addEventListener('click', window.exportNotepadBackup);
     document.getElementById('importNoteBtn')?.addEventListener('click', function() {
-      if (!notepadBackupAllowed()) return window.showPlanPopup('El respaldo del Bloc de Notas requiere Premium.');
+      if (!notepadBackupAllowed()) return window.showPlanPopup('El respaldo del Bloc de Notas no está disponible en tu plan actual.');
       document.getElementById('importNoteInput')?.click();
     });
     document.getElementById('importNoteInput')?.addEventListener('change', function(e) {

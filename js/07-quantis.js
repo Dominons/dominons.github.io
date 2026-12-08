@@ -986,7 +986,10 @@
 
         // Nombre del proyecto (click para renombrar)
         var nameSpan = document.createElement("span");
-        nameSpan.innerHTML = '<i class="fa-solid fa-folder"></i>' + proj.name;
+        var nameIcon = document.createElement("i");
+        nameIcon.className = "fa-solid fa-folder";
+        nameSpan.appendChild(nameIcon);
+        nameSpan.appendChild(document.createTextNode(String(proj.name == null ? "" : proj.name)));
         nameSpan.style.cursor = "pointer";
         nameSpan.style.flex = "1";
         nameSpan.onclick = function () {
@@ -1031,7 +1034,10 @@
             "q-page-item" +
             (QS.activeProj === pi && QS.activePage === gi ? " active" : "");
           li.innerHTML =
-            '<span><i class="fa-solid fa-file-lines"></i>' + page + "</span>";
+            '<span><i class="fa-solid fa-file-lines"></i></span>';
+          li.querySelector("span").appendChild(
+            document.createTextNode(String(page == null ? "" : page)),
+          );
           li.onclick = function () {
             qLoadPage(pi, gi);
           };

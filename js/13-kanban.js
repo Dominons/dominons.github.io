@@ -2,6 +2,17 @@
   var key = window.storageKeyForUser ? window.storageKeyForUser("dominon_kanban_projects_") : "dominon_kanban_projects_guest";
   var projects = [];
   try { projects = JSON.parse(localStorage.getItem(key) || "[]"); } catch (e) {}
+  // Marca de tiempo del último guardado LOCAL, para no pisar cambios sin subir
+  // con una copia de la nube más antigua al iniciar sesión.
+  var localSavedAt = 0;
+  function readLocalSavedAt() {
+    try { return parseInt(localStorage.getItem(key + "__savedAt"), 10) || 0; } catch (e) { return 0; }
+  }
+  function writeLocalSavedAt(timestamp) {
+    localSavedAt = timestamp;
+    try { localStorage.setItem(key + "__savedAt", String(timestamp)); } catch (e) {}
+  }
+  localSavedAt = readLocalSavedAt();
   var root = document.getElementById("kanban-projects");
   var search = document.getElementById("kanban-search");
   var kanbanView = document.getElementById("kanban-view");
@@ -17,13 +28,14 @@
   var stages = [["todo","Por hacer"],["doing","En progreso"],["done","Completado"]];
   function save() {
     localStorage.setItem(key, JSON.stringify(projects));
+    writeLocalSavedAt(Date.now());
     if (window.isPremiumPlan && window.isPremiumPlan() && window.scheduleCloudSync) window.scheduleCloudSync();
   }
   function backupAllowed() {
     return !!(window.canUseLocalBackup && window.canUseLocalBackup());
   }
   window.exportKanbanBackup = function () {
-    if (!backupAllowed()) return window.showPlanPopup("El respaldo de Kanban requiere Premium.");
+    if (!backupAllowed()) return window.showPlanPopup("El respaldo de Kanban no está disponible en tu plan actual.");
     save();
     var blob = new Blob([JSON.stringify({
       type: "dominon-kanban-backup",
@@ -37,7 +49,7 @@
     URL.revokeObjectURL(link.href);
   };
   window.importKanbanBackup = function (file) {
-    if (!backupAllowed()) return window.showPlanPopup("El respaldo de Kanban requiere Premium.");
+    if (!backupAllowed()) return window.showPlanPopup("El respaldo de Kanban no está disponible en tu plan actual.");
     if (!file) return;
     var reader = new FileReader();
     reader.onload = function (event) {
@@ -58,13 +70,18 @@
     };
     reader.readAsText(file);
   };
-  window.setKanbanProjects = function (next, persist) {
+  window.setKanbanProjects = function (next, persist, cloudSavedAt) {
     projects = Array.isArray(next) ? next : [];
+    if (typeof cloudSavedAt === "number" && isFinite(cloudSavedAt)) writeLocalSavedAt(cloudSavedAt);
     if (persist !== false) save();
     render();
   };
+  window.getKanbanLocalSavedAt = function () {
+    return localSavedAt;
+  };
   window.initKanbanForUser = async function () {
     key = window.storageKeyForUser ? window.storageKeyForUser("dominon_kanban_projects_") : "dominon_kanban_projects_guest";
+    localSavedAt = readLocalSavedAt();
     try {
       var stored = localStorage.getItem(key);
       if (!stored && (!window.auth || !window.auth.currentUser) && localStorage.getItem("dominon_kanban_projects")) {
@@ -161,7 +178,7 @@
   document.getElementById("kanban-new-project").onclick=function(){editProject(null);};
   document.getElementById("kanban-export-btn").onclick=function(){window.exportKanbanBackup();};
   document.getElementById("kanban-import-btn").onclick=function(){
-    if (!backupAllowed()) return window.showPlanPopup("El respaldo de Kanban requiere Premium.");
+    if (!backupAllowed()) return window.showPlanPopup("El respaldo de Kanban no está disponible en tu plan actual.");
     document.getElementById("kanban-import-input").click();
   };
   document.getElementById("kanban-import-input").addEventListener("change",function(e){
