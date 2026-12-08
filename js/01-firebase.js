@@ -5,6 +5,7 @@
     import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js";
     import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-database.js";
     import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-app-check.js";
+    import { geminiEncryptText, geminiDecryptText } from "./gemini-crypto.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyDOuLA7meYcSX7zpxHl6sA8eDGS21QD0CY",
@@ -109,18 +110,22 @@
     };
     window.saveKanbanCloud = async function(projects) {
       if (!window.isPremiumPlan() || !auth.currentUser) return;
+      var uid = auth.currentUser.uid;
       try {
-        await setDoc(doc(db, "users", auth.currentUser.uid, "kanban", "board"),
+        await setDoc(doc(db, "users", uid, "kanban", "board"),
           { projects: projects, savedAt: Date.now() }, { merge: true });
-        if (typeof window.kanbanClearCloudDirty === 'function') window.kanbanClearCloudDirty();
+        if (typeof window.kanbanClearCloudDirty === 'function') window.kanbanClearCloudDirty(uid);
       } catch (error) { console.warn("Error guardando Kanban en Firebase:", error); }
     };
     window.loadKanbanCloud = async function() {
       if (!window.isPremiumPlan() || !auth.currentUser || !window.setKanbanProjects) return;
+      var uid = auth.currentUser.uid;
       try {
         // No pisar cambios locales que todavía no se subieron a la nube.
-        if (typeof window.kanbanIsCloudDirty === 'function' && window.kanbanIsCloudDirty()) return;
-        var snap = await getDoc(doc(db, "users", auth.currentUser.uid, "kanban", "board"));
+        if (typeof window.kanbanIsCloudDirty === 'function' && window.kanbanIsCloudDirty(uid)) return;
+        var snap = await getDoc(doc(db, "users", uid, "kanban", "board"));
+        if (!auth.currentUser || auth.currentUser.uid !== uid) return;
+        if (typeof window.kanbanIsCloudDirty === 'function' && window.kanbanIsCloudDirty(uid)) return;
         if (!snap.exists() || !Array.isArray(snap.data().projects)) return;
         var cloudSavedAt = Number(snap.data().savedAt) || 0;
         var localSavedAt = typeof window.getKanbanLocalSavedAt === 'function' ? window.getKanbanLocalSavedAt() : 0;
@@ -239,7 +244,7 @@
       if (typeof window.renderTabs === 'function') window.renderTabs();
       if (typeof window.qApplyPlanLimits === 'function') window.qApplyPlanLimits();
       if (typeof window.qUpdateDrawingControls === 'function') window.qUpdateDrawingControls();
-      if (typeof window.initKanbanForUser === 'function') window.initKanbanForUser();
+      if (typeof window.initKanbanForUser === 'function') return window.initKanbanForUser();
     };
 
     // =========================================================
@@ -253,7 +258,7 @@
         document.getElementById('userName').textContent = user.displayName;
         document.getElementById('userAvatar').src = user.photoURL;
 
-        window.applyMembershipPlan(await detectUserPlan(user));
+        await window.applyMembershipPlan(await detectUserPlan(user));
         // Recarga el workspace de Quantis con el UID real del usuario:
         // en la carga inicial qInit() corre antes de que Firebase resuelva la
         // sesión, así que aquí se asegura que cada usuario vea su propio proyecto.
@@ -269,7 +274,7 @@
         window.qLoadFromFirebase?.();
 
       } else {
-        window.applyMembershipPlan('normal');
+        await window.applyMembershipPlan('normal');
         document.getElementById('loginScreen').classList.remove('hidden');
         document.getElementById('mainApp').classList.add('hidden');
       }
@@ -467,7 +472,10 @@
         });
         await setDoc(doc(db, "users", uid, "kanban", "board"),
           { projects: kanbanProjects, savedAt: Date.now() });
-        if (typeof window.setKanbanProjects === 'function') window.setKanbanProjects(kanbanProjects, false);
+        if (typeof window.kanbanClearCloudDirty === 'function') window.kanbanClearCloudDirty(uid);
+        if (auth.currentUser && auth.currentUser.uid === uid && typeof window.setKanbanProjects === 'function') {
+          window.setKanbanProjects(kanbanProjects, false);
+        }
         const workspace = quantisData || window.QS || {};
         await setDoc(doc(db, "users", uid, "quantis", "workspace"), {
           projects: workspace.projects || [],
@@ -713,69 +721,7 @@
       }
     }
 
-    // --- Cifrado local de la API Key ---
-    // Se guarda cifrada (AES-GCM vía Web Crypto cuando está disponible),
-    // con fallback XOR+base64 para contextos sin crypto.subtle (ej. file://).
-    var GEMINI_ENC_SECRET = 'danifu_gemini_local_secret_v1';
-
-    function geminiXorCrypt(str) {
-      try {
-        var out = '';
-        for (var i = 0; i < str.length; i++) {
-          out += String.fromCharCode(str.charCodeAt(i) ^ GEMINI_ENC_SECRET.charCodeAt(i % GEMINI_ENC_SECRET.length));
-        }
-        return 'ENC0:' + btoa(out);
-      } catch (e) { return null; }
-    }
-    function geminiXorDecrypt(payload) {
-      try {
-        var raw = atob(payload.slice(5));
-        var out = '';
-        for (var i = 0; i < raw.length; i++) {
-          out += String.fromCharCode(raw.charCodeAt(i) ^ GEMINI_ENC_SECRET.charCodeAt(i % GEMINI_ENC_SECRET.length));
-        }
-        return out;
-      } catch (e) { return ''; }
-    }
-    async function geminiEncryptText(plain) {
-      try {
-        if (window.crypto && window.crypto.subtle && window.crypto.subtle.encrypt) {
-          var enc = new TextEncoder();
-          var baseKey = await crypto.subtle.importKey('raw', enc.encode(GEMINI_ENC_SECRET), 'PBKDF2', false, ['deriveKey']);
-          var aesKey = await crypto.subtle.deriveKey(
-            { name: 'PBKDF2', salt: enc.encode('danifu_gemini_salt'), iterations: 60000, hash: 'SHA-256' },
-            baseKey, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']
-          );
-          var iv = crypto.getRandomValues(new Uint8Array(12));
-          var ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, aesKey, enc.encode(plain));
-          var ivB64 = btoa(String.fromCharCode.apply(null, iv));
-          var ctB64 = btoa(String.fromCharCode.apply(null, new Uint8Array(ct)));
-          return 'ENC1:' + ivB64 + ':' + ctB64;
-        }
-      } catch (e) {}
-      return geminiXorCrypt(plain);
-    }
-    async function geminiDecryptText(payload) {
-      if (!payload) return '';
-      try {
-        if (payload.indexOf('ENC1:') === 0 && window.crypto && window.crypto.subtle && window.crypto.subtle.decrypt) {
-          var parts = payload.slice(5).split(':');
-          if (parts.length < 2) return '';
-          var enc = new TextEncoder();
-          var baseKey = await crypto.subtle.importKey('raw', enc.encode(GEMINI_ENC_SECRET), 'PBKDF2', false, ['deriveKey']);
-          var aesKey = await crypto.subtle.deriveKey(
-            { name: 'PBKDF2', salt: enc.encode('danifu_gemini_salt'), iterations: 60000, hash: 'SHA-256' },
-            baseKey, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']
-          );
-          var iv = Uint8Array.from(atob(parts[0]), function(c){ return c.charCodeAt(0); });
-          var ct = Uint8Array.from(atob(parts[1]), function(c){ return c.charCodeAt(0); });
-          var pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: iv }, aesKey, ct);
-          return new TextDecoder().decode(pt);
-        }
-        if (payload.indexOf('ENC0:') === 0) return geminiXorDecrypt(payload);
-      } catch (e) {}
-      return '';
-    }
+    // --- Cifrado local de la API Key (importado desde ./gemini-crypto.js) ---
 
     async function writeGeminiKeyForUser(apiKey) {
       var store = readGeminiKeyStore();

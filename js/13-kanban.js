@@ -7,6 +7,10 @@
   var localSavedAt = 0;
   // Dirty flag: si hay cambios locales no subidos, la nube no los sobrescribe.
   var cloudDirty = false;
+  var cloudDirtyOwner = null;
+  function currentOwner() {
+    return window.auth && window.auth.currentUser ? window.auth.currentUser.uid : "guest";
+  }
   function readLocalSavedAt() {
     try { return parseInt(localStorage.getItem(key + "__savedAt"), 10) || 0; } catch (e) { return 0; }
   }
@@ -30,6 +34,7 @@
   var stages = [["todo","Por hacer"],["doing","En progreso"],["done","Completado"]];
   function save() {
     cloudDirty = true;
+    cloudDirtyOwner = currentOwner();
     localStorage.setItem(key, JSON.stringify(projects));
     writeLocalSavedAt(Date.now());
     if (window.isPremiumPlan && window.isPremiumPlan() && window.scheduleCloudSync) window.scheduleCloudSync();
@@ -83,6 +88,11 @@
     return localSavedAt;
   };
   window.initKanbanForUser = async function () {
+    var owner = currentOwner();
+    if (cloudDirtyOwner !== owner) {
+      cloudDirty = false;
+      cloudDirtyOwner = null;
+    }
     key = window.storageKeyForUser ? window.storageKeyForUser("dominon_kanban_projects_") : "dominon_kanban_projects_guest";
     localSavedAt = readLocalSavedAt();
     try {
@@ -190,6 +200,12 @@
   });
   search.addEventListener("input",render);
   render();
-  window.kanbanIsCloudDirty = function() { return cloudDirty; };
-  window.kanbanClearCloudDirty = function() { cloudDirty = false; };
+  window.kanbanIsCloudDirty = function(owner) {
+    return cloudDirty && cloudDirtyOwner === (owner || currentOwner());
+  };
+  window.kanbanClearCloudDirty = function(owner) {
+    if (owner && cloudDirtyOwner !== owner) return;
+    cloudDirty = false;
+    cloudDirtyOwner = null;
+  };
 })();
