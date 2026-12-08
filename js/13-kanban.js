@@ -5,6 +5,8 @@
   // Marca de tiempo del último guardado LOCAL, para no pisar cambios sin subir
   // con una copia de la nube más antigua al iniciar sesión.
   var localSavedAt = 0;
+  // Dirty flag: si hay cambios locales no subidos, la nube no los sobrescribe.
+  var cloudDirty = false;
   function readLocalSavedAt() {
     try { return parseInt(localStorage.getItem(key + "__savedAt"), 10) || 0; } catch (e) { return 0; }
   }
@@ -27,6 +29,7 @@
   document.getElementById("kanban-theme-dark").onclick = function(){setTheme("black");};
   var stages = [["todo","Por hacer"],["doing","En progreso"],["done","Completado"]];
   function save() {
+    cloudDirty = true;
     localStorage.setItem(key, JSON.stringify(projects));
     writeLocalSavedAt(Date.now());
     if (window.isPremiumPlan && window.isPremiumPlan() && window.scheduleCloudSync) window.scheduleCloudSync();
@@ -187,4 +190,6 @@
   });
   search.addEventListener("input",render);
   render();
+  window.kanbanIsCloudDirty = function() { return cloudDirty; };
+  window.kanbanClearCloudDirty = function() { cloudDirty = false; };
 })();

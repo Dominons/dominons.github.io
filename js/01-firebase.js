@@ -112,15 +112,16 @@
       try {
         await setDoc(doc(db, "users", auth.currentUser.uid, "kanban", "board"),
           { projects: projects, savedAt: Date.now() }, { merge: true });
+        if (typeof window.kanbanClearCloudDirty === 'function') window.kanbanClearCloudDirty();
       } catch (error) { console.warn("Error guardando Kanban en Firebase:", error); }
     };
     window.loadKanbanCloud = async function() {
       if (!window.isPremiumPlan() || !auth.currentUser || !window.setKanbanProjects) return;
       try {
+        // No pisar cambios locales que todavía no se subieron a la nube.
+        if (typeof window.kanbanIsCloudDirty === 'function' && window.kanbanIsCloudDirty()) return;
         var snap = await getDoc(doc(db, "users", auth.currentUser.uid, "kanban", "board"));
         if (!snap.exists() || !Array.isArray(snap.data().projects)) return;
-        // No pisar cambios locales que todavía no se subieron a la nube.
-        if (localStorage.getItem('dominon_cloud_dirty_' + auth.currentUser.uid) === '1') return;
         var cloudSavedAt = Number(snap.data().savedAt) || 0;
         var localSavedAt = typeof window.getKanbanLocalSavedAt === 'function' ? window.getKanbanLocalSavedAt() : 0;
         if (localSavedAt > cloudSavedAt) return;
