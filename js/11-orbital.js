@@ -215,7 +215,7 @@
   function ensureStars() {
     if (stars.length) return;
     for (var i = 0; i < 84; i++) {
-      stars.push({ x: Math.random(), y: Math.random(), r: 0.7 + Math.random() * 1.9, ph: Math.random() * 6.28, sp: 0.5 + Math.random() * 1.5 });
+      stars.push({ x: Math.random(), y: Math.random(), r: 0.7 + Math.random() * 1.9, ph: Math.random() * 6.28, sp: 1.0 + Math.random() * 2.0 });
     }
   }
 
