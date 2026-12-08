@@ -194,6 +194,90 @@
 
   var particles = [];
   var stars = [];
+  var nebulaTheme = '';
+  var nebulaSize = '';
+  var nebulaPlanes = null;
+  function noiseGrid(width, height, seed) {
+    var values = new Float32Array(width * height);
+    var state = seed >>> 0;
+    for (var i = 0; i < values.length; i++) {
+      state = (state * 1664525 + 1013904223) >>> 0;
+      values[i] = state / 4294967296;
+    }
+    return { values: values, width: width, height: height };
+  }
+  function sampleNoise(grid, x, y) {
+    var gx = x * (grid.width - 1), gy = y * (grid.height - 1);
+    var x0 = Math.floor(gx), y0 = Math.floor(gy);
+    var x1 = Math.min(grid.width - 1, x0 + 1), y1 = Math.min(grid.height - 1, y0 + 1);
+    var fx = gx - x0, fy = gy - y0;
+    fx = fx * fx * (3 - 2 * fx);
+    fy = fy * fy * (3 - 2 * fy);
+    var a = grid.values[y0 * grid.width + x0] * (1 - fx) + grid.values[y0 * grid.width + x1] * fx;
+    var b = grid.values[y1 * grid.width + x0] * (1 - fx) + grid.values[y1 * grid.width + x1] * fx;
+    return a * (1 - fy) + b * fy;
+  }
+  function paintNebulaPlane(canvas, layer, colors, seed, width, height) {
+    canvas.width = width;
+    canvas.height = height;
+    var ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    var image = ctx.createImageData(width, height), data = image.data;
+    var grids = [
+      noiseGrid(4 + layer, 3 + layer, seed),
+      noiseGrid(9 + layer * 2, 7 + layer, seed + 17),
+      noiseGrid(21 + layer * 3, 15 + layer * 2, seed + 31),
+      noiseGrid(43 + layer * 5, 29 + layer * 3, seed + 53)
+    ];
+    var centers = [[0.28, 0.38], [0.72, 0.62], [0.53, 0.28]];
+    for (var y = 0; y < height; y++) {
+      for (var x = 0; x < width; x++) {
+        var u = x / (width - 1), v = y / (height - 1);
+        var field = sampleNoise(grids[0], u, v) * 0.42 +
+          sampleNoise(grids[1], u, v) * 0.3 +
+          sampleNoise(grids[2], u, v) * 0.19 +
+          sampleNoise(grids[3], u, v) * 0.09;
+        var envelope = 0;
+        for (var c = 0; c < centers.length; c++) {
+          var dx = (u - centers[c][0]) / (c === 1 ? 0.58 : 0.48);
+          var dy = (v - centers[c][1]) / (c === 2 ? 0.32 : 0.42);
+          envelope = Math.max(envelope, Math.exp(-(dx * dx + dy * dy) * 1.7));
+        }
+        var threshold = layer === 2 ? 0.56 : (layer === 1 ? 0.49 : 0.43);
+        var density = Math.max(0, (field - threshold) / (1 - threshold));
+        density = density * density * envelope;
+        if (layer === 2) density *= Math.max(0, (sampleNoise(grids[3], u, v) - 0.28) * 2.2);
+        var alpha = Math.min(0.76, Math.pow(density, layer === 2 ? 0.72 : 0.9) * (layer === 2 ? 0.54 : 0.68));
+        var colorBlend = Math.max(0, Math.min(1, (field - 0.4) * 2.2 + (u - 0.45) * 0.22));
+        var i = (y * width + x) * 4;
+        data[i] = colors[0][0] + (colors[1][0] - colors[0][0]) * colorBlend;
+        data[i + 1] = colors[0][1] + (colors[1][1] - colors[0][1]) * colorBlend;
+        data[i + 2] = colors[0][2] + (colors[1][2] - colors[0][2]) * colorBlend;
+        data[i + 3] = alpha * 255;
+      }
+    }
+    ctx.putImageData(image, 0, 0);
+  }
+  function renderNebula(force) {
+    if (!isAnimOn()) return;
+    var main = document.querySelector('#main-dashboard-view .orbital-main');
+    var container = main && main.querySelector('.orbital-nebula');
+    if (!container || !main.clientWidth || !main.clientHeight) return;
+    if (!nebulaPlanes) nebulaPlanes = container.querySelectorAll('.nebula-plane');
+    var light = $('main-dashboard-view').classList.contains('light-theme');
+    var theme = light ? 'light' : 'dark';
+    var dimensions = main.clientWidth + 'x' + main.clientHeight;
+    if (!force && theme === nebulaTheme && dimensions === nebulaSize) return;
+    nebulaTheme = theme;
+    nebulaSize = dimensions;
+    var aspect = Math.max(0.5, Math.min(2.4, main.clientWidth / main.clientHeight));
+    var textureWidth = aspect >= 1 ? 480 : Math.max(240, Math.round(480 * aspect));
+    var textureHeight = aspect < 1 ? 480 : Math.max(200, Math.round(480 / aspect));
+    var palette = light
+      ? [[[24, 92, 105], [45, 163, 151]], [[18, 127, 128], [70, 190, 159]], [[30, 142, 154], [130, 216, 195]]]
+      : [[[38, 18, 92], [112, 34, 147]], [[84, 24, 139], [211, 43, 155]], [[29, 83, 157], [71, 207, 235]]];
+    for (var p = 0; p < nebulaPlanes.length; p++) paintNebulaPlane(nebulaPlanes[p], p, palette[p], 7341 + p * 101, textureWidth, textureHeight);
+  }
   function sizeCanvas() {
     var cv = $('orbitalStars');
     var main = document.querySelector('#main-dashboard-view .orbital-main');
@@ -215,7 +299,7 @@
   function ensureStars() {
     if (stars.length) return;
     for (var i = 0; i < 150; i++) {
-      stars.push({ x: Math.random(), y: Math.random(), r: 0.6 + Math.random() * 1.5, ph: Math.random() * 6.28, sp: 0.5 + Math.random() * 1.5 });
+      stars.push({ x: Math.random(), y: Math.random(), r: 0.6 + Math.random() * 1.5, ph: Math.random() * 6.28, sp: 0.5 + Math.random() * 1.5, bright: i < 9 });
     }
   }
 
@@ -268,6 +352,7 @@
         if (!orbPlaced) layoutCircle();
         return;
       }
+      renderNebula(false);
       // Reloj propio en ms: el ticker de GSAP pasa segundos y rAF milisegundos.
       // Usar el argumento tal cual congelaba la órbita (dt siempre 0).
       var tms = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
@@ -275,6 +360,15 @@
       if (!stacked) {
         parallaxX += (targetParallaxX - parallaxX) * 0.035;
         parallaxY += (targetParallaxY - parallaxY) * 0.035;
+        var nebula = document.querySelector('#main-dashboard-view .orbital-nebula');
+        if (nebula) {
+          nebula.style.setProperty('--nebula-parallax-x', (parallaxX * 8).toFixed(2) + 'px');
+          nebula.style.setProperty('--nebula-parallax-y', (parallaxY * 8).toFixed(2) + 'px');
+          nebula.style.setProperty('--nebula-mid-x', (parallaxX * 5).toFixed(2) + 'px');
+          nebula.style.setProperty('--nebula-mid-y', (parallaxY * 5).toFixed(2) + 'px');
+          nebula.style.setProperty('--nebula-filament-x', (parallaxX * 3).toFixed(2) + 'px');
+          nebula.style.setProperty('--nebula-filament-y', (parallaxY * 3).toFixed(2) + 'px');
+        }
         var g = circleGeom();
         if (g) {
           if (lastT) {
@@ -309,15 +403,23 @@
       ctx.clearRect(0, 0, w, h);
       ensureStars();
       var t = tms / 1000, k, p2;
-      var starColor = $('main-dashboard-view').classList.contains('light-theme') ? '#111111' : '#ffffff';
-      ctx.fillStyle = starColor;
+      var lightTheme = $('main-dashboard-view').classList.contains('light-theme');
+      var starColor = lightTheme ? '#111111' : '#ffffff';
       for (k = 0; k < stars.length; k++) {
         p2 = stars[k];
         ctx.globalAlpha = 0.4 + 0.6 * Math.abs(Math.sin(t * p2.sp + p2.ph));
+        ctx.fillStyle = p2.bright && !lightTheme ? '#e4f5ff' : starColor;
+        if (p2.bright && !lightTheme) {
+          ctx.shadowColor = 'rgba(111, 190, 255, 0.9)';
+          ctx.shadowBlur = 10;
+        } else {
+          ctx.shadowBlur = 0;
+        }
         ctx.beginPath();
-        ctx.arc(p2.x * w, p2.y * h, p2.r, 0, 6.29);
+        ctx.arc(p2.x * w, p2.y * h, p2.bright ? p2.r * 1.3 : p2.r, 0, 6.29);
         ctx.fill();
       }
+      ctx.shadowBlur = 0;
       var keys2 = Object.keys(buttons);
       if (tick % 6 === 0 && particles.length < 80 && keys2.length && g) {
         var bi = (tick / 6) % keys2.length | 0;
@@ -377,6 +479,7 @@
       var typing = !!ae && (ae.tagName === 'TEXTAREA' || ae.tagName === 'INPUT' || ae.isContentEditable);
       if (w === lastW || typing) return;
       lastW = w;
+      renderNebula(true);
       var s = sizeCanvas();
       if (s) { stars = []; }
       layoutCircle();
