@@ -11,6 +11,7 @@
       --color-header-bg: #282828;
       --color-border: #444;
       --color-highlight: #A855F7;
+      --orb-accent: var(--color-highlight);
       --color-main-bg: #282828;
       --color-text: #EAEAEA;
       --color-input-bg: #1F1F1F;
@@ -141,8 +142,7 @@
     html.anim-off .glow-button:active { transform: none; }
     html.anim-off .icon-square-btn:hover { transform: none; }
     html.anim-off .plan-option:hover { transform: none; }
-    html.anim-off .nav-particle { display: none; }
-    
+
     /* --- Loader de guardado en la nube (Premium) --- */
     .cloud-loader-wrap {
       display: none;
@@ -346,6 +346,7 @@
       --color-header-bg: #ffffff;
       --color-border: #e5e7eb;
       --color-highlight: #1f2937;
+      --orb-accent: #1f2937;
       --color-main-bg: #ffffff;
       --color-text: #1f2937;
       --color-input-bg: #ffffff;
@@ -417,6 +418,7 @@
       --color-header-bg: #090a0c;
       --color-border: #191b20;
       --color-highlight: #756b80;
+      --orb-accent: #ffffff;
       --color-main-bg: #090a0c;
       --color-text: #d5d5d8;
       --color-input-bg: #070809;
@@ -427,12 +429,15 @@
     }
     #main-dashboard-view.green-theme {
       --color-highlight: #39FF14;
+      --orb-accent: #39FF14;
     }
     #main-dashboard-view.red-theme {
       --color-highlight: #FF3131;
+      --orb-accent: #FF3131;
     }
     #main-dashboard-view.blue-theme {
       --color-highlight: #00AEEF;
+      --orb-accent: #00AEEF;
     }
     #main-dashboard-view.green-theme .tab-btn.active,
     #main-dashboard-view.green-theme .calc-button.equals,
@@ -2905,12 +2910,11 @@
       opacity: 0.55;
     }
     html.anim-on .orbital-nebula::before {
-      animation: nebulaFadeA 14s ease-in-out infinite alternate;
+      animation: nebulaFadeA 6s ease-in-out infinite alternate;
     }
     html.anim-on .orbital-nebula::after {
-      animation: nebulaFadeB 18s ease-in-out infinite alternate;
+      animation: nebulaFadeB 8s ease-in-out infinite alternate;
     }
-    html.anim-off .orbital-nebula { display: none; }
     #main-dashboard-view.light-theme .orbital-nebula {
       --nebula-a: rgba(20, 184, 166, 0.22);
       --nebula-b: rgba(16, 185, 129, 0.18);
@@ -2918,12 +2922,12 @@
       --nebula-d: rgba(52, 211, 153, 0.15);
     }
     @keyframes nebulaFadeA {
-      0% { opacity: 0.52; transform: scale(0.97) translate3d(-1.5%, -1%, 0); }
-      100% { opacity: 0.92; transform: scale(1.04) translate3d(1.5%, 1.2%, 0); }
+      0% { opacity: 0.30; transform: scale(0.85) translate3d(-3%, -3%, 0); }
+      100% { opacity: 0.95; transform: scale(1.15) translate3d(3%, 3%, 0); }
     }
     @keyframes nebulaFadeB {
-      0% { opacity: 0.72; transform: scale(1.03) translate3d(1.2%, -1.2%, 0); }
-      100% { opacity: 0.34; transform: scale(0.96) translate3d(-1.4%, 1%, 0); }
+      0% { opacity: 0.55; transform: scale(1.1) translate3d(2%, -2%, 0); }
+      100% { opacity: 0.20; transform: scale(0.85) translate3d(-2%, 2%, 0); }
     }
     .orbital-stage {
       position: relative;
@@ -2935,8 +2939,6 @@
       flex-shrink: 0;
       z-index: 2;
     }
-    html.anim-off .orbital-clock { box-shadow: none; }
-    html.anim-off .orbital-time { text-shadow: none; }
     .orbital-stars {
       position: absolute;
       inset: 0;
@@ -2945,7 +2947,6 @@
       pointer-events: none;
       z-index: 1;
     }
-    html.anim-off .orbital-stars { display: none; }
     .orbital-clock {
       text-align: center;
       width: min(42vmin, 270px);
@@ -3020,13 +3021,13 @@
       width: 68px;
       height: 68px;
       border-radius: 50%;
-      border: 1px solid color-mix(in srgb, var(--color-highlight) 55%, transparent);
+      border: 1px solid color-mix(in srgb, var(--orb-accent) 55%, transparent);
       background:
-        radial-gradient(circle at 30% 25%, color-mix(in srgb, var(--color-highlight) 22%, transparent), transparent 65%),
+        radial-gradient(circle at 30% 25%, color-mix(in srgb, var(--orb-accent) 22%, transparent), transparent 65%),
         color-mix(in srgb, var(--color-main-bg) 88%, transparent);
       box-shadow:
         0 4px 18px rgba(0, 0, 0, 0.45),
-        0 0 16px color-mix(in srgb, var(--color-highlight) 22%, transparent),
+        0 0 16px color-mix(in srgb, var(--orb-accent) 22%, transparent),
         inset 0 1px 1px rgba(255, 255, 255, 0.12);
       color: var(--color-text);
       font-size: 22px;
@@ -3049,10 +3050,10 @@
       inset: -7px;
       border-radius: 50%;
       border: 1.5px solid transparent;
-      border-top-color: color-mix(in srgb, var(--color-highlight) 95%, transparent);
-      border-right-color: color-mix(in srgb, var(--color-highlight) 45%, transparent);
-      border-bottom-color: color-mix(in srgb, var(--color-highlight) 14%, transparent);
-      border-left-color: color-mix(in srgb, var(--color-highlight) 55%, transparent);
+      border-top-color: color-mix(in srgb, var(--orb-accent) 95%, transparent);
+      border-right-color: color-mix(in srgb, var(--orb-accent) 45%, transparent);
+      border-bottom-color: color-mix(in srgb, var(--orb-accent) 14%, transparent);
+      border-left-color: color-mix(in srgb, var(--orb-accent) 55%, transparent);
       pointer-events: none;
       opacity: 0.78;
       z-index: -1;
@@ -3084,16 +3085,16 @@
     @keyframes orbSpin { to { transform: rotate(360deg); } }
     html.anim-on .orbital-main.has-open .orb-icon:hover { scale: 1.06; }
     .orbital-stage .orb-icon:hover {
-      border-color: var(--color-highlight);
+      border-color: var(--orb-accent);
       box-shadow:
-        0 0 24px color-mix(in srgb, var(--color-highlight) 55%, transparent),
-        inset 0 0 12px color-mix(in srgb, var(--color-highlight) 25%, transparent);
+        0 0 24px color-mix(in srgb, var(--orb-accent) 55%, transparent),
+        inset 0 0 12px color-mix(in srgb, var(--orb-accent) 25%, transparent);
     }
     .orb-icon.orb-active {
-      background: var(--color-highlight);
-      border-color: var(--color-highlight);
+      background: var(--orb-accent);
+      border-color: var(--orb-accent);
       color: #ffffff;
-      box-shadow: 0 0 22px color-mix(in srgb, var(--color-highlight) 60%, transparent);
+      box-shadow: 0 0 22px color-mix(in srgb, var(--orb-accent) 60%, transparent);
     }
     .orbital-layer { display: none; min-width: 0; position: relative; z-index: 2; }
     .orbital-layer.open { display: block; }
@@ -3389,13 +3390,8 @@ html, body { max-width: 100%; overflow-x: hidden; }
 #main-dashboard-view.red-theme   .gemini-btn,
 #main-dashboard-view.blue-theme  .gemini-btn { color: var(--acc-ink); }
 
-/* --- Iconos orbitales: cada uno con el color de su panel --- */
-#main-dashboard-view .orb-icon[data-orbital="trading"]    { --color-highlight: var(--acc-chart); }
-#main-dashboard-view .orb-icon[data-orbital="notepad"]    { --color-highlight: var(--acc-notepad); }
-#main-dashboard-view .orb-icon[data-orbital="calculator"] { --color-highlight: var(--acc-calc); }
-#main-dashboard-view .orb-icon[data-orbital="pomodoro"]   { --color-highlight: var(--acc-pomo); }
-#main-dashboard-view .orb-icon[data-orbital="gemini"]     { --color-highlight: var(--acc-gemini); }
-#main-dashboard-view .orb-icon.orb-active { color: var(--acc-ink); }
+/* --- Iconos orbitales: un solo color por tema (--orb-accent) --- */
+#main-dashboard-view .orb-icon.orb-active { color: #ffffff; }
 
 /* --- Reproductor flotante (vive fuera de la vista) --- */
 #musicPanel { --color-highlight: var(--acc-music, #34D399); border-color: var(--acc-music, #34D399); }
