@@ -3751,25 +3751,65 @@ html, body { max-width: 100%; overflow-x: hidden; }
   #kanban-view .kanban-column { min-height:110px; }
 }
 
-/* Corrección final: Pomodoro siempre ocupa su propia fila junto a una herramienta grande, sin hueco vertical extra. */
+/* Corrección final: las herramientas pequeñas (Calculadora / Pomodoro) se adaptan
+   y ocupan todo el espacio disponible junto a una herramienta grande. */
 @media (min-width: 701px) {
   #main-dashboard-view .main.orbital-main.has-open.layout-large-small {
-    grid-template-rows: auto auto minmax(0, 1fr) !important;
+    grid-template-rows: auto minmax(0, 1fr) minmax(0, 1fr) !important;
   }
   #main-dashboard-view .main.orbital-main.has-open.layout-large-small .orbital-layer.open[data-orbital="calculator"] {
     grid-row: 2 !important;
-    align-self: start;
+    align-self: stretch !important;
+    height: 100%;
+    min-height: 0;
   }
   #main-dashboard-view .main.orbital-main.has-open.layout-large-small .orbital-layer.open[data-orbital="pomodoro"] {
     grid-row: 3 !important;
-    align-self: start;
+    align-self: stretch !important;
+    height: 100%;
+    min-height: 0;
     margin-top: 0 !important;
   }
-  #main-dashboard-view .main.orbital-main.has-open.layout-large-small .orbital-layer.open[data-orbital="calculator"] .calculator-panel {
-    height: auto !important;
+  /* Si solo hay UNA herramienta pequeña, ocupa las dos filas de la columna derecha. */
+  #main-dashboard-view .main.orbital-main.has-open.layout-large-small:not(:has(.orbital-layer[data-orbital="calculator"].open)) .orbital-layer.open[data-orbital="pomodoro"] {
+    grid-row: 2 / span 2 !important;
   }
+  #main-dashboard-view .main.orbital-main.has-open.layout-large-small:not(:has(.orbital-layer[data-orbital="pomodoro"].open)) .orbital-layer.open[data-orbital="calculator"] {
+    grid-row: 2 / span 2 !important;
+  }
+  #main-dashboard-view .main.orbital-main.has-open.layout-large-small .orbital-layer.open[data-orbital="calculator"] .calculator-panel,
   #main-dashboard-view .main.orbital-main.has-open.layout-large-small .orbital-layer.open[data-orbital="pomodoro"] .pomodoro-panel {
-    height: auto !important;
+    height: 100% !important;
+    min-height: 0;
+  }
+}
+
+/* ===== UNIFICACIÓN DE COLOR: todas las herramientas abiertas usan el color del tema ===== */
+/* Los paneles y los iconos comparten el color de acento del tema activo. */
+#main-dashboard-view {
+  --acc-chart: var(--color-highlight) !important;
+  --acc-notepad: var(--color-highlight) !important;
+  --acc-calc: var(--color-highlight) !important;
+  --acc-pomo: var(--color-highlight) !important;
+  --acc-gemini: var(--color-highlight) !important;
+  --acc-music: var(--color-highlight) !important;
+  --orb-accent: var(--color-highlight) !important;
+  --acc-ink: #0B0B0B !important;
+}
+#main-dashboard-view.light-theme { --acc-ink: #FFFFFF !important; }
+#main-dashboard-view.black-theme { --acc-ink: #000000 !important; }
+
+@media (min-width: 701px) {
+  #main-dashboard-view .main.orbital-main.has-open .orbital-layer.open.solo[data-orbital="pomodoro"] {
+    height: auto;
+    min-height: 0;
+    flex: 1 1 auto;
+  }
+  #main-dashboard-view .main.orbital-main.has-open .orbital-layer.open.solo[data-orbital="pomodoro"] .pomodoro-panel {
+    height: 100%;
+    min-height: 0;
+    justify-content: center;
+    gap: clamp(16px, 4vh, 32px);
   }
 }
 
