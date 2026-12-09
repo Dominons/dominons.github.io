@@ -37,7 +37,12 @@
     cloudDirtyOwner = currentOwner();
     localStorage.setItem(key, JSON.stringify(projects));
     writeLocalSavedAt(Date.now());
-    if (window.isPremiumPlan && window.isPremiumPlan() && window.scheduleCloudSync) window.scheduleCloudSync();
+    if (window.isPremiumPlan && window.isPremiumPlan() && window.saveKanbanCloud) {
+      clearTimeout(window.kanbanCloudTimeout);
+      window.kanbanCloudTimeout = setTimeout(function() { window.saveKanbanCloud(projects); }, 1000);
+    } else if (window.scheduleCloudSync) {
+      window.scheduleCloudSync();
+    }
   }
   function backupAllowed() {
     return !!(window.canUseLocalBackup && window.canUseLocalBackup());

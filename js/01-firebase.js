@@ -692,15 +692,9 @@
       updateNotepadHeader(window.activeTab);
       window.loadNote(window.activeTab);
       if (window.isPremiumPlan() && window.auth && window.auth.currentUser) {
+        dirtyNoteTabs.add(tabNum);
         clearTimeout(cloudSaveTimeout);
-        cloudSaveTimeout = setTimeout(async function() {
-          try {
-            await setDoc(doc(window.db, "users", window.auth.currentUser.uid, "notas", "metadata"),
-              { createdPagesCount: window.createdPagesCount, activeTab: window.activeTab, updatedAt: Date.now() }, { merge: true });
-          } catch (error) {
-            console.error("Error guardando configuración del bloc de notas:", error);
-          }
-        }, 500);
+        scheduleCloudNoteSync();
       }
     };
     window.maxPages = window.getPlanLimits ? window.getPlanLimits().maxNotepadPages : 3;
