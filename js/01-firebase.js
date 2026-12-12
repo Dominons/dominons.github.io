@@ -2,7 +2,7 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js";
     import { getAuth, onAuthStateChanged, signInWithPopup, GoogleAuthProvider, signOut } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-auth.js";
     import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-analytics.js";
-    import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js";
+    import { getFirestore, doc, setDoc, getDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js";
     import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-database.js";
     import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-app-check.js";
 
@@ -132,6 +132,29 @@
         window.setKanbanProjects(snap.data().projects, false, cloudSavedAt);
       } catch (error) { console.warn("Error cargando Kanban desde Firebase:", error); }
     };
+    let unsubscribeKanbanCloud = null;
+    let kanbanCloudOwner = null;
+    function watchKanbanCloud(uid) {
+      if (!window.isPremiumPlan() || !auth.currentUser || auth.currentUser.uid !== uid || !window.setKanbanProjects) return;
+      if (kanbanCloudOwner === uid && unsubscribeKanbanCloud) return;
+      if (unsubscribeKanbanCloud) unsubscribeKanbanCloud();
+      kanbanCloudOwner = uid;
+      unsubscribeKanbanCloud = onSnapshot(doc(db, "users", uid, "kanban", "board"), function(snap) {
+        if (!auth.currentUser || auth.currentUser.uid !== uid || !snap.exists()) return;
+        if (typeof window.kanbanIsCloudDirty === 'function' && window.kanbanIsCloudDirty(uid)) return;
+        const data = snap.data();
+        if (!Array.isArray(data.projects)) return;
+        const cloudSavedAt = Number(data.savedAt) || 0;
+        window.setKanbanProjects(data.projects, false, cloudSavedAt);
+      }, function(error) {
+        console.warn("Error sincronizando Kanban desde Firebase:", error);
+      });
+    }
+    function stopKanbanCloudWatch() {
+      if (unsubscribeKanbanCloud) unsubscribeKanbanCloud();
+      unsubscribeKanbanCloud = null;
+      kanbanCloudOwner = null;
+    }
 
     // =========================================================
     // --- GLOBAL MEMBERSHIP PLANS & DATA PERSISTENCE ---
@@ -250,6 +273,12 @@
     // --- FIREBASE AUTH & PLAN DETECTION ---
     // =========================================================
     onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        stopKanbanCloudWatch();
+        if (unsubscribeNotepadCloud) unsubscribeNotepadCloud();
+        unsubscribeNotepadCloud = null;
+        notepadCloudOwner = null;
+      }
       try { if (window.perfApplyToggles) window.perfApplyToggles(); } catch (e) {}
       if (user) {
         document.getElementById('loginScreen').classList.add('hidden');
@@ -270,6 +299,8 @@
         } else {
           window.loadNote(window.activeTab);
         }
+        watchNotepadCloud(window.activeTab);
+        watchKanbanCloud(user.uid);
         window.qLoadFromFirebase?.();
 
       } else {
@@ -310,6 +341,29 @@
     const CLOUD_AUTOSAVE_DELAY_MS = 5000;
     const dirtyNoteTabs = new Set();
     let isNotepadHydrated = false;
+    let unsubscribeNotepadCloud = null;
+    let notepadCloudOwner = null;
+
+    function watchNotepadCloud(tabNum) {
+      if (!window.isPremiumPlan() || !auth.currentUser) return;
+      const uid = auth.currentUser.uid;
+      const tab = String(tabNum || window.activeTab || '1');
+      const ownerAndTab = uid + ':' + tab;
+      if (notepadCloudOwner === ownerAndTab && unsubscribeNotepadCloud) return;
+      if (unsubscribeNotepadCloud) unsubscribeNotepadCloud();
+      notepadCloudOwner = ownerAndTab;
+      unsubscribeNotepadCloud = onSnapshot(doc(db, "users", uid, "notas", "pagina-" + tab), function(snap) {
+        if (!auth.currentUser || auth.currentUser.uid !== uid || String(window.activeTab) !== tab || dirtyNoteTabs.has(tab)) return;
+        if (!snap.exists()) return;
+        const content = typeof snap.data().content === 'string' ? snap.data().content : '';
+        const textarea = document.getElementById('notepad');
+        if (!textarea || textarea.value === content) return;
+        textarea.value = content;
+        saveNoteToCache(tab, content);
+      }, function(error) {
+        console.error("Error sincronizando nota desde la nube:", error);
+      });
+    }
 
     function localCloudDirtyKey() {
       return 'dominon_cloud_dirty_' + (auth.currentUser ? auth.currentUser.uid : 'guest');
@@ -357,6 +411,7 @@
         }));
         await setDoc(doc(window.db, "users", window.auth.currentUser.uid, "notas", "metadata"),
           { createdPagesCount: window.createdPagesCount, activeTab: window.activeTab, updatedAt: Date.now() }, { merge: true });
+        if (dirtyNoteTabs.size === 0) localStorage.removeItem(localCloudDirtyKey());
       } catch (error) {
         console.error("Error guardando notas en la nube:", error);
       } finally {
@@ -369,7 +424,7 @@
       localStorage.setItem(localCloudDirtyKey(), '1');
       clearTimeout(cloudSaveTimeout);
       cloudSaveTimeout = setTimeout(function() {
-        uploadLocalDataToCloud();
+        flushDirtyNotesToCloud();
       }, CLOUD_AUTOSAVE_DELAY_MS);
     }
     window.scheduleCloudSync = scheduleCloudNoteSync;
@@ -738,11 +793,7 @@
       localStorage.setItem(storageKeyForUser('danifu_active_tab_'), window.activeTab);
       updateNotepadHeader(window.activeTab);
       window.loadNote(window.activeTab);
-      if (window.isPremiumPlan() && window.auth && window.auth.currentUser) {
-        dirtyNoteTabs.add(tabNum);
-        clearTimeout(cloudSaveTimeout);
-        scheduleCloudNoteSync();
-      }
+      watchNotepadCloud(window.activeTab);
     };
     window.maxPages = window.getPlanLimits ? window.getPlanLimits().maxNotepadPages : 3;
 
