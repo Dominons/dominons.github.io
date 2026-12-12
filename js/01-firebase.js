@@ -435,6 +435,16 @@
     async function uploadLocalDataToCloud() {
       if (!window.isPremiumPlan() || !auth.currentUser) return;
       const uid = auth.currentUser.uid;
+
+      // --- Leer primero lo que hay en la nube (regla igual que Quantis) ---
+      const cloudNotesMetaSnap = await getDoc(doc(db, "users", uid, "notas", "metadata")).catch(() => null);
+      const cloudKanbanSnap = await getDoc(doc(db, "users", uid, "kanban", "board")).catch(() => null);
+      const cloudQuantisSnap = await getDoc(doc(db, "users", uid, "quantis", "workspace")).catch(() => null);
+
+      const cloudNotesAt = cloudNotesMetaSnap && cloudNotesMetaSnap.exists() ? Number(cloudNotesMetaSnap.data().updatedAt || 0) : 0;
+      const cloudKanbanAt = cloudKanbanSnap && cloudKanbanSnap.exists() ? Number(cloudKanbanSnap.data().savedAt || 0) : 0;
+      const cloudQuantisAt = cloudQuantisSnap && cloudQuantisSnap.exists() ? Number(cloudQuantisSnap.data().savedAt || 0) : 0;
+
       let hasLocalData = false;
       const notePages = {};
       for (let i = 1; i <= window.maxPages; i++) {
@@ -450,43 +460,63 @@
         kanbanProjects = JSON.parse(kanbanRaw || '[]');
         if (Array.isArray(kanbanProjects) && kanbanProjects.length) hasLocalData = true;
       } catch (error) { kanbanProjects = []; }
+      const localKanbanAt = typeof window.getKanbanLocalSavedAt === 'function' ? window.getKanbanLocalSavedAt() : 0;
       let quantisData = null;
       try {
         quantisData = JSON.parse(localStorage.getItem('quantis_local_data_' + uid) || 'null');
         if (quantisData && (quantisData.projects?.length || Object.keys(quantisData.canvasData || {}).length > 3 ||
             Object.keys(quantisData.drawings || {}).length)) hasLocalData = true;
       } catch (error) { quantisData = null; }
+      const localQuantisAt = quantisData && typeof quantisData.savedAt === 'number' ? quantisData.savedAt : 0;
       if (!hasLocalData) return false;
 
       try {
-        await Promise.all(Array.from({ length: window.maxPages }, function(_, index) {
-          const page = String(index + 1);
-          return setDoc(doc(db, "users", uid, "notas", "pagina-" + page),
-            { content: notePages[page] || "", updatedAt: Date.now() });
-        }));
-        await setDoc(doc(db, "users", uid, "notas", "metadata"), {
-          createdPagesCount: window.createdPagesCount,
-          activeTab: window.activeTab,
-          updatedAt: Date.now()
-        });
-        await setDoc(doc(db, "users", uid, "kanban", "board"),
-          { projects: kanbanProjects, savedAt: Date.now() });
-        if (typeof window.kanbanClearCloudDirty === 'function') window.kanbanClearCloudDirty(uid);
-        if (auth.currentUser && auth.currentUser.uid === uid && typeof window.setKanbanProjects === 'function') {
-          window.setKanbanProjects(kanbanProjects, false);
+        // Notas: subir solo si la nube no tiene metadata o local es más nuevo
+        const notesNewer = !cloudNotesMetaSnap || !cloudNotesMetaSnap.exists() || Date.now() > cloudNotesAt;
+        if (notesNewer) {
+          await Promise.all(Array.from({ length: window.maxPages }, function(_, index) {
+            const page = String(index + 1);
+            return setDoc(doc(db, "users", uid, "notas", "pagina-" + page),
+              { content: notePages[page] || "", updatedAt: Date.now() }, { merge: true });
+          }));
+          await setDoc(doc(db, "users", uid, "notas", "metadata"), {
+            createdPagesCount: window.createdPagesCount,
+            activeTab: window.activeTab,
+            updatedAt: Date.now()
+          }, { merge: true });
         }
-        const workspace = quantisData || window.QS || {};
-        await setDoc(doc(db, "users", uid, "quantis", "workspace"), {
-          projects: workspace.projects || [],
-          canvasData: workspace.canvasData || {},
-          drawings: workspace.drawings || {},
-          activeProj: workspace.activeProj || 0,
-          activePage: workspace.activePage || 0,
-          savedAt: Date.now()
-        });
-        window.loadNote(window.activeTab);
-        localStorage.removeItem(localCloudDirtyKey());
-        return true;
+
+        // Kanban: subir solo si local es más nuevo que la nube
+        const kanbanNewer = !cloudKanbanSnap || !cloudKanbanSnap.exists() || localKanbanAt > cloudKanbanAt;
+        if (kanbanNewer) {
+          await setDoc(doc(db, "users", uid, "kanban", "board"),
+            { projects: kanbanProjects, savedAt: Date.now() }, { merge: true });
+          if (typeof window.kanbanClearCloudDirty === 'function') window.kanbanClearCloudDirty(uid);
+          if (auth.currentUser && auth.currentUser.uid === uid && typeof window.setKanbanProjects === 'function') {
+            window.setKanbanProjects(kanbanProjects, false);
+          }
+        }
+
+        // Quantis: subir solo si local es más nuevo que la nube
+        const quantisNewer = !cloudQuantisSnap || !cloudQuantisSnap.exists() || localQuantisAt > cloudQuantisAt;
+        if (quantisNewer) {
+          const workspace = quantisData || window.QS || {};
+          await setDoc(doc(db, "users", uid, "quantis", "workspace"), {
+            projects: workspace.projects || [],
+            canvasData: workspace.canvasData || {},
+            drawings: workspace.drawings || {},
+            activeProj: workspace.activeProj || 0,
+            activePage: workspace.activePage || 0,
+            savedAt: Date.now()
+          }, { merge: true });
+        }
+
+        if (notesNewer || kanbanNewer || quantisNewer) {
+          window.loadNote(window.activeTab);
+          localStorage.removeItem(localCloudDirtyKey());
+          return true;
+        }
+        return false;
       } catch (error) {
         console.error("Error subiendo los datos locales iniciales:", error);
         return false;
