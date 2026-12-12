@@ -471,8 +471,9 @@
       if (!hasLocalData) return false;
 
       try {
-        // Notas: subir solo si la nube no tiene metadata o local es más nuevo
-        const notesNewer = !cloudNotesMetaSnap || !cloudNotesMetaSnap.exists() || Date.now() > cloudNotesAt;
+        // Notas: subir solo si la nube no tiene metadata o hay contenido local y es más nuevo
+        const hasAnyNoteContent = Object.values(notePages).some(function(v) { return v && v.length > 0; });
+        const notesNewer = !cloudNotesMetaSnap || !cloudNotesMetaSnap.exists() || (hasAnyNoteContent && Date.now() > cloudNotesAt);
         if (notesNewer) {
           await Promise.all(Array.from({ length: window.maxPages }, function(_, index) {
             const page = String(index + 1);
@@ -528,7 +529,23 @@
       const uid = auth.currentUser.uid;
       const dirty = localStorage.getItem(localCloudDirtyKey()) === '1';
       if (dirty) {
-        await uploadLocalDataToCloud();
+        // No subir ciegamente: primero verificar si la nube ya tiene datos.
+        // Si el localStorage de este dispositivo está vacío, no debemos pisar la nube.
+        try {
+          const cloudDocs = await Promise.all([
+            getDoc(doc(db, "users", uid, "notas", "pagina-1")),
+            getDoc(doc(db, "users", uid, "kanban", "board")),
+            getDoc(doc(db, "users", uid, "quantis", "workspace"))
+          ]);
+          const cloudHasData = cloudDocs.some(function(snapshot) { return snapshot.exists(); });
+          if (!cloudHasData) {
+            await uploadLocalDataToCloud();
+          } else {
+            localStorage.removeItem(localCloudDirtyKey());
+          }
+        } catch (error) {
+          console.error("Error comprobando datos cloud al iniciar sesión:", error);
+        }
         return;
       }
       try {
